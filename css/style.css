@@ -840,13 +840,12 @@ h4 {
 
 .team-name,
 .person-chip-name {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 600;
     color: var(--dp-text-heading);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: break-word;
+    line-height: 1.2;
 }
 
 .team-member-card.active .team-name,
@@ -1101,6 +1100,35 @@ h4 {
 /* ==========================================
    MOBILE & RESPONSIVE MEDIA QUERIES
    ========================================== */
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+    .team-member-card,
+    .person-chip {
+        padding: 0.6rem 0.75rem;
+    }
+
+    .team-card-top {
+        gap: 0.5rem;
+    }
+
+    .team-avatar,
+    .person-chip-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        font-size: 0.78rem;
+    }
+
+    .team-name,
+    .person-chip-name {
+        font-size: 0.8rem;
+    }
+
+    .team-member-card:not(.team-card-all) .team-click-prompt .badge {
+        font-size: 0.68rem;
+        padding: 0.22rem 0.45rem;
+    }
+}
 
 /* Tablet & Mobile Navigation (<= 991.98px) */
 @media (max-width: 991.98px) {
