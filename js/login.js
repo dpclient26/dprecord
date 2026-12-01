@@ -46,9 +46,9 @@ let correctAnswer = 0;
 function generateCaptcha() {
     const num1 = Math.floor(Math.random() * 10) + 1;
     const num2 = Math.floor(Math.random() * 10) + 1;
-    correctAnswer = num1 + num2;
+    correctAnswer = num1 * num2;
     const el = document.getElementById('captchaQuestion');
-    if (el) el.textContent = `What is ${num1} + ${num2}?`;
+    if (el) el.textContent = `What is ${num1} * ${num2}?`;
 }
 
 // ==========================================
