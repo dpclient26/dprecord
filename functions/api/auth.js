@@ -3,6 +3,7 @@ import {
     hashPassword,
     verifyPassword,
     hashIdentifier,
+    encryptText,
     decryptText,
     validatePasswordStrength,
     signToken,
@@ -48,6 +49,10 @@ function clearRateLimit(key) {
     rateLimitMap.delete(key);
 }
 
+function isValidUsernameFormat(username) {
+    return typeof username === 'string' && username.length >= 3 && username.length <= 50 && /^[a-zA-Z0-9._-]+$/.test(username);
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
 
@@ -61,58 +66,191 @@ export async function onRequest(context) {
         const body = await request.json();
 
         // ================================
-        // Self-service Password Change
+        // Check Username Availability (Authenticated)
         // ================================
-        if (body.action === 'change_password') {
+        if (body.action === 'check_username') {
             const authHeader = request.headers.get('Authorization');
             const tokenPayload = await verifyToken(authHeader, env);
             if (!tokenPayload || !tokenPayload.user) {
                 return secureJson({ error: 'Unauthorized. Please log in.' }, 401);
             }
-            if (!tokenPayload.userId || tokenPayload.userId === 0) {
-                return secureJson(
-                    { error: 'Environment superadmin password must be changed in Cloudflare Environment Variables.' },
-                    400
-                );
+
+            const candidate = typeof body.username === 'string' ? body.username.trim() : '';
+            if (!isValidUsernameFormat(candidate)) {
+                return secureJson({
+                    available: false,
+                    message: 'Username must be 3-50 characters (letters, numbers, ., _, - only).'
+                });
             }
 
+            // Same as current username -> available for this user
+            if (candidate.toLowerCase() === String(tokenPayload.user).toLowerCase()) {
+                return secureJson({ available: true, message: 'This is your current username.' });
+            }
+
+            // Conflict with env superadmin username
+            if (env.ADMIN_USER && candidate.toLowerCase() === String(env.ADMIN_USER).trim().toLowerCase()) {
+                return secureJson({ available: false, message: 'Username is already taken.' });
+            }
+
+            if (env.DB) {
+                await ensureRbacSchema(env.DB);
+                const unameHash = await hashIdentifier(candidate, env.AUTH_SECRET);
+                const existing = await env.DB.prepare(
+                    'SELECT id FROM users WHERE (username_hash = ? OR LOWER(username) = LOWER(?)) AND id != ? LIMIT 1'
+                ).bind(unameHash, candidate, tokenPayload.userId || 0).first();
+
+                if (existing) {
+                    return secureJson({ available: false, message: 'Username is already taken.' });
+                }
+            }
+
+            return secureJson({ available: true, message: 'Username is available.' });
+        }
+
+        // ================================
+        // Self-service Profile / Username / Password / Avatar Update
+        // ================================
+        if (body.action === 'update_profile' || body.action === 'change_password') {
+            const authHeader = request.headers.get('Authorization');
+            const tokenPayload = await verifyToken(authHeader, env);
+            if (!tokenPayload || !tokenPayload.user) {
+                return secureJson({ error: 'Unauthorized. Please log in.' }, 401);
+            }
+
+            const newUsername = typeof body.newUsername === 'string' ? body.newUsername.trim() : '';
             const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
             const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+            const hasAvatarField = Object.prototype.hasOwnProperty.call(body, 'avatar');
+            const avatarValue = hasAvatarField && typeof body.avatar === 'string' ? body.avatar : undefined;
 
-            const strengthErr = validatePasswordStrength(newPassword);
-            if (strengthErr) {
-                return secureJson({ error: strengthErr }, 400);
+            if (avatarValue !== undefined && avatarValue !== '') {
+                if (!avatarValue.startsWith('data:image/') || avatarValue.length > 150000) {
+                    return secureJson({ error: 'Invalid or too-large profile image (max ~100KB).' }, 400);
+                }
             }
 
+            if (!tokenPayload.userId || tokenPayload.userId === 0) {
+                if (newUsername || newPassword) {
+                    return secureJson(
+                        { error: 'Environment superadmin username/password must be changed in Cloudflare Environment Variables.' },
+                        400
+                    );
+                }
+                if (avatarValue !== undefined) {
+                    return secureJson({
+                        success: true,
+                        message: 'Profile picture updated for this session.',
+                        username: tokenPayload.user,
+                        avatar: avatarValue
+                    });
+                }
+                return secureJson({ error: 'No changes requested.' }, 400);
+            }
+
+            await ensureRbacSchema(env.DB);
             const dbUser = await env.DB.prepare(
-                'SELECT id, username, password FROM users WHERE id = ?'
+                'SELECT id, username, password, display_name, role, avatar FROM users WHERE id = ?'
             ).bind(tokenPayload.userId).first();
 
             if (!dbUser) {
                 return secureJson({ error: 'User not found.' }, 404);
             }
 
-            const validCurrent = await verifyPassword(currentPassword, dbUser.password, env.AUTH_SECRET);
-            if (!validCurrent) {
-                return secureJson({ error: 'Current password is incorrect.' }, 401);
+            const currentPlainUsername = await decryptText(dbUser.username, env.AUTH_SECRET) || tokenPayload.user;
+            const currentPlainDisplay = await decryptText(dbUser.display_name, env.AUTH_SECRET) || tokenPayload.displayName;
+            const wantsUsernameChange = Boolean(newUsername && newUsername.toLowerCase() !== currentPlainUsername.toLowerCase());
+            const wantsPasswordChange = Boolean(newPassword);
+            const wantsAvatarChange = avatarValue !== undefined;
+
+            if (!wantsUsernameChange && !wantsPasswordChange && !wantsAvatarChange) {
+                return secureJson({ error: 'No changes detected.' }, 400);
             }
 
-            const newHash = await hashPassword(newPassword, env.AUTH_SECRET);
+            // Require current password for username or password changes
+            if (wantsUsernameChange || wantsPasswordChange) {
+                if (!currentPassword) {
+                    return secureJson({ error: 'Current password is required to change username or password.' }, 400);
+                }
+                const validCurrent = await verifyPassword(currentPassword, dbUser.password, env.AUTH_SECRET);
+                if (!validCurrent) {
+                    return secureJson({ error: 'Current password is incorrect.' }, 401);
+                }
+            }
+
+            let finalUsername = currentPlainUsername;
+            let finalUsernameHash = await hashIdentifier(currentPlainUsername, env.AUTH_SECRET);
+            let finalEncryptedUsername = dbUser.username;
+
+            if (wantsUsernameChange) {
+                if (!isValidUsernameFormat(newUsername)) {
+                    return secureJson(
+                        { error: 'Username must be 3-50 characters (letters, numbers, ., _, - only).' },
+                        400
+                    );
+                }
+                if (env.ADMIN_USER && newUsername.toLowerCase() === String(env.ADMIN_USER).trim().toLowerCase()) {
+                    return secureJson({ error: 'Username already exists.' }, 409);
+                }
+
+                const newHash = await hashIdentifier(newUsername, env.AUTH_SECRET);
+                const conflict = await env.DB.prepare(
+                    'SELECT id FROM users WHERE (username_hash = ? OR LOWER(username) = LOWER(?)) AND id != ? LIMIT 1'
+                ).bind(newHash, newUsername, dbUser.id).first();
+
+                if (conflict) {
+                    return secureJson({ error: 'Username already exists.' }, 409);
+                }
+
+                finalUsername = newUsername;
+                finalUsernameHash = newHash;
+                finalEncryptedUsername = await encryptText(newUsername, env.AUTH_SECRET);
+            }
+
+            let finalPasswordHash = dbUser.password;
+            if (wantsPasswordChange) {
+                const strengthErr = validatePasswordStrength(newPassword);
+                if (strengthErr) {
+                    return secureJson({ error: strengthErr }, 400);
+                }
+                finalPasswordHash = await hashPassword(newPassword, env.AUTH_SECRET);
+            }
+
+            const finalAvatar = wantsAvatarChange ? avatarValue : (dbUser.avatar || '');
+
             await env.DB.prepare(
-                'UPDATE users SET password = ?, updated_at = ? WHERE id = ?'
-            ).bind(newHash, nowIST(), dbUser.id).run();
+                'UPDATE users SET username_hash = ?, username = ?, password = ?, avatar = ?, updated_at = ? WHERE id = ?'
+            ).bind(finalUsernameHash, finalEncryptedUsername, finalPasswordHash, finalAvatar, nowIST(), dbUser.id).run();
+
+            const newToken = await signToken({
+                userId: dbUser.id,
+                user: finalUsername,
+                role: dbUser.role,
+                displayName: currentPlainDisplay,
+                iat: Date.now()
+            }, env.AUTH_SECRET);
 
             await logAudit(env, {
                 userId: dbUser.id,
-                username: tokenPayload.user,
-                action: 'change_password',
+                username: finalUsername,
+                action: 'update_profile',
                 targetType: 'user',
                 targetId: String(dbUser.id),
-                details: { self_service: true },
+                details: {
+                    username_changed: wantsUsernameChange,
+                    password_changed: wantsPasswordChange,
+                    avatar_changed: wantsAvatarChange
+                },
                 ipAddress: clientIP
             });
 
-            return secureJson({ success: true, message: 'Password updated successfully.' });
+            return secureJson({
+                success: true,
+                message: 'Account settings updated successfully.',
+                username: finalUsername,
+                avatar: finalAvatar,
+                token: newToken
+            });
         }
 
         // ================================
@@ -144,7 +282,7 @@ export async function onRequest(context) {
                 await ensureRbacSchema(env.DB);
                 const unameHash = await hashIdentifier(username, env.AUTH_SECRET);
                 dbUser = await env.DB.prepare(
-                    'SELECT id, username_hash, username, password, display_name, role, status FROM users WHERE username_hash = ? OR LOWER(username) = LOWER(?) LIMIT 1'
+                    'SELECT id, username_hash, username, password, display_name, role, status, avatar FROM users WHERE username_hash = ? OR LOWER(username) = LOWER(?) LIMIT 1'
                 ).bind(unameHash, username).first();
 
                 // Auto-backfill username_hash for legacy rows
@@ -218,6 +356,7 @@ export async function onRequest(context) {
                 username: plainUsername,
                 displayName: plainDisplayName,
                 role: dbUser.role,
+                avatar: dbUser.avatar || '',
                 token
             });
         }
@@ -258,6 +397,7 @@ export async function onRequest(context) {
                     username,
                     displayName: 'Administrator',
                     role: 'admin',
+                    avatar: '',
                     token
                 });
             }

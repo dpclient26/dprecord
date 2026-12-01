@@ -19,6 +19,7 @@ function checkExistingSession() {
         sessionStorage.removeItem('ops_portal_user');
         sessionStorage.removeItem('ops_portal_role');
         sessionStorage.removeItem('ops_portal_display_name');
+        sessionStorage.removeItem('ops_portal_avatar');
         sessionStorage.removeItem('ops_portal_records_cache');
         const errorAlert = document.getElementById('errorAlert');
         if (errorAlert) {
@@ -45,9 +46,9 @@ let correctAnswer = 0;
 function generateCaptcha() {
     const num1 = Math.floor(Math.random() * 10) + 1;
     const num2 = Math.floor(Math.random() * 10) + 1;
-    correctAnswer = num1 + num2;
+    correctAnswer = num1 * num2;
     const el = document.getElementById('captchaQuestion');
-    if (el) el.textContent = `What is ${num1} + ${num2}?`;
+    if (el) el.textContent = `What is ${num1} * ${num2}?`;
 }
 
 // ==========================================
@@ -125,6 +126,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 sessionStorage.setItem('ops_portal_user', data.username);
                 sessionStorage.setItem('ops_portal_role', data.role || 'user');
                 sessionStorage.setItem('ops_portal_display_name', data.displayName || data.username);
+                sessionStorage.setItem('ops_portal_avatar', data.avatar || '');
                 window.location.replace('/index');
             } else {
                 throw new Error(data.error || 'Login failed. Please check your credentials.');

@@ -301,21 +301,22 @@ export function secureJson(data, status = 200) {
     });
 }
 
-// Self-healing schema check: ensures users.username_hash exists even if table was created with older schema.sql
+// Self-healing schema check: ensures users.username_hash and users.avatar exist
 let _schemaChecked = false;
 export async function ensureRbacSchema(db) {
     if (!db || _schemaChecked) return;
     try {
-        await db.prepare('SELECT username_hash FROM users LIMIT 1').first();
+        await db.prepare('SELECT username_hash, avatar FROM users LIMIT 1').first();
         _schemaChecked = true;
     } catch (err) {
         if (String(err.message || '').includes('no such column')) {
             try {
-                await db.prepare('ALTER TABLE users ADD COLUMN username_hash TEXT').run();
-                await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_hash ON users(username_hash)').run();
+                await db.prepare('ALTER TABLE users ADD COLUMN username_hash TEXT').run().catch(() => {});
+                await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_hash ON users(username_hash)').run().catch(() => {});
+                await db.prepare('ALTER TABLE users ADD COLUMN avatar TEXT').run().catch(() => {});
                 _schemaChecked = true;
             } catch (alterErr) {
-                console.warn('Auto-migration for username_hash failed:', alterErr.message);
+                console.warn('Auto-migration for users columns failed:', alterErr.message);
             }
         }
     }

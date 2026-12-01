@@ -40,6 +40,7 @@ function logout() {
     sessionStorage.removeItem('ops_portal_user');
     sessionStorage.removeItem('ops_portal_role');
     sessionStorage.removeItem('ops_portal_display_name');
+    sessionStorage.removeItem('ops_portal_avatar');
     sessionStorage.removeItem('ops_portal_records_cache');
     window.location.replace('/login');
 }

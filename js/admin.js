@@ -1,1 +1,448 @@
-const _0x392394 = _0x54ca; (function (_0x6df53b, _0x101a6b) { const _0x954fc2 = _0x54ca, _0x280b19 = _0x6df53b(); while (!![]) { try { const _0x52b202 = parseInt(_0x954fc2(0x2a2)) / 0x1 * (-parseInt(_0x954fc2(0x24d)) / 0x2) + parseInt(_0x954fc2(0x295)) / 0x3 + -parseInt(_0x954fc2(0x212)) / 0x4 + parseInt(_0x954fc2(0x21f)) / 0x5 + -parseInt(_0x954fc2(0x274)) / 0x6 + parseInt(_0x954fc2(0x1ff)) / 0x7 + parseInt(_0x954fc2(0x22c)) / 0x8 * (parseInt(_0x954fc2(0x247)) / 0x9); if (_0x52b202 === _0x101a6b) break; else _0x280b19['push'](_0x280b19['shift']()); } catch (_0x4d8853) { _0x280b19['push'](_0x280b19['shift']()); } } }(_0x36a5, 0x6d88f)); const ADMIN_API = _0x392394(0x209); let allUsers = [], allLogs = []; function escapeHtml(_0x2b8189) { const _0x570e09 = _0x392394; return null == _0x2b8189 ? '' : String(_0x2b8189)[_0x570e09(0x22f)](/&/g, _0x570e09(0x276))[_0x570e09(0x22f)](/</g, _0x570e09(0x23e))['replace'](/>/g, _0x570e09(0x259))[_0x570e09(0x22f)](/"/g, _0x570e09(0x21c))[_0x570e09(0x22f)](/'/g, _0x570e09(0x22e)); } function showToast(_0x66f44f, _0x22d9fa = 'info', _0x3e0f62 = 0xdac) { const _0x4bac4e = _0x392394; let _0x1a0c5c = document[_0x4bac4e(0x204)](_0x4bac4e(0x288)); _0x1a0c5c || (_0x1a0c5c = document[_0x4bac4e(0x264)](_0x4bac4e(0x260)), _0x1a0c5c['id'] = _0x4bac4e(0x288), _0x1a0c5c['className'] = 'toast-container', _0x1a0c5c[_0x4bac4e(0x290)](_0x4bac4e(0x21b), _0x4bac4e(0x232)), _0x1a0c5c[_0x4bac4e(0x290)](_0x4bac4e(0x1f8), _0x4bac4e(0x28a)), document[_0x4bac4e(0x2a1)][_0x4bac4e(0x24b)](_0x1a0c5c)); const _0x5df1ca = document[_0x4bac4e(0x264)](_0x4bac4e(0x260)); _0x5df1ca[_0x4bac4e(0x284)] = 'toast-notification\x20toast-'['concat'](_0x22d9fa); let _0x4101bc = 'bi-info-circle-fill'; 'success' === _0x22d9fa ? _0x4101bc = _0x4bac4e(0x249) : _0x4bac4e(0x22a) === _0x22d9fa ? _0x4101bc = _0x4bac4e(0x240) : 'warning' === _0x22d9fa && (_0x4101bc = _0x4bac4e(0x289)), _0x5df1ca[_0x4bac4e(0x296)] = '<i\x20class=\x22bi\x20'[_0x4bac4e(0x1fa)](_0x4101bc, _0x4bac4e(0x294))[_0x4bac4e(0x1fa)](escapeHtml(_0x66f44f), '</span>'), _0x1a0c5c['appendChild'](_0x5df1ca), setTimeout(() => { const _0x3cd8a8 = _0x4bac4e; _0x5df1ca['style'][_0x3cd8a8(0x241)] = '0', _0x5df1ca[_0x3cd8a8(0x27c)][_0x3cd8a8(0x231)] = _0x3cd8a8(0x29d), _0x5df1ca[_0x3cd8a8(0x27c)][_0x3cd8a8(0x226)] = _0x3cd8a8(0x275), setTimeout(() => _0x5df1ca['remove'](), 0x12c); }, _0x3e0f62); } function initTheme() { const _0x4743d3 = _0x392394; applyTheme(localStorage[_0x4743d3(0x26b)]('dp_theme') || _0x4743d3(0x27e)); const _0x2e0648 = document[_0x4743d3(0x204)]('themeToggle'); _0x2e0648 && _0x2e0648[_0x4743d3(0x233)]('click', () => { const _0x18064b = _0x4743d3; applyTheme(_0x18064b(0x26e) === (document[_0x18064b(0x25d)]['getAttribute'](_0x18064b(0x22b)) || _0x18064b(0x27e)) ? _0x18064b(0x27e) : _0x18064b(0x26e)); }); } function applyTheme(_0x13d211) { const _0x133b21 = _0x392394; document['documentElement'][_0x133b21(0x290)](_0x133b21(0x22b), _0x13d211), document[_0x133b21(0x25d)]['setAttribute'](_0x133b21(0x229), _0x13d211), localStorage[_0x133b21(0x228)](_0x133b21(0x1f0), _0x13d211); const _0x281e7d = document[_0x133b21(0x204)]('themeIcon'); _0x281e7d && (_0x281e7d['className'] = _0x133b21(0x26e) === _0x13d211 ? _0x133b21(0x280) : 'bi\x20bi-moon-fill'); } function getISTGreeting(_0x101a7e) { const _0x23243e = _0x392394; return _0x101a7e >= 0x5 && _0x101a7e < 0xc ? 'Good\x20Morning' : _0x101a7e >= 0xc && _0x101a7e < 0x11 ? _0x23243e(0x250) : _0x101a7e >= 0x11 && _0x101a7e < 0x15 ? _0x23243e(0x1f7) : _0x23243e(0x238); } function startISTClock() { const _0x551e09 = _0x392394, _0xc6a18f = document[_0x551e09(0x204)]('istClock'), _0x5b183d = document[_0x551e09(0x204)](_0x551e09(0x239)); if (!_0xc6a18f && !_0x5b183d) return; const _0xc3d700 = sessionStorage['getItem']('ops_portal_display_name') || sessionStorage['getItem']('ops_portal_user') || _0x551e09(0x217), _0x307210 = () => { const _0x126c46 = _0x551e09, _0x46e2d6 = new Date(), _0x3d5876 = parseInt(_0x46e2d6[_0x126c46(0x205)](_0x126c46(0x262), { 'timeZone': 'Asia/Kolkata', 'hour': _0x126c46(0x20b), 'hour12': !0x1 }), 0xa) % 0x18; if (_0x5b183d) { const _0x307b38 = getISTGreeting(_0x3d5876); _0x5b183d['innerHTML'] = '<i\x20class=\x22bi\x20bi-sun-fill\x20text-warning\x20me-1\x22></i>\x20'[_0x126c46(0x1fa)](_0x307b38, _0x126c46(0x29f))[_0x126c46(0x1fa)](escapeHtml(_0xc3d700), _0x126c46(0x208)); } if (_0xc6a18f) { const _0x263b03 = _0x46e2d6['toLocaleDateString'](_0x126c46(0x28b), { 'timeZone': _0x126c46(0x201), 'weekday': 'short', 'day': '2-digit', 'month': _0x126c46(0x23f), 'year': _0x126c46(0x237) }), _0x52b706 = _0x46e2d6[_0x126c46(0x29e)]('en-IN', { 'timeZone': _0x126c46(0x201), 'hour': '2-digit', 'minute': _0x126c46(0x20b), 'second': '2-digit', 'hour12': !0x1 }); _0xc6a18f[_0x126c46(0x296)] = _0x126c46(0x225)['concat'](_0x263b03, _0x126c46(0x234))[_0x126c46(0x1fa)](_0x52b706, _0x126c46(0x28c)); } }; _0x307210(), setInterval(_0x307210, 0x3e8); } async function adminFetch(_0x582dd1, _0xcae282 = {}) { const _0x2edcce = _0x392394, _0xc8b6b9 = sessionStorage[_0x2edcce(0x26b)](_0x2edcce(0x28f)) || '', _0x2337f1 = { ..._0xcae282[_0x2edcce(0x26c)] || {}, 'Authorization': _0x2edcce(0x1f2) + _0xc8b6b9 }, _0x551e79 = await fetch(_0x582dd1, { ..._0xcae282, 'headers': _0x2337f1 }); if (0x191 === _0x551e79[_0x2edcce(0x20d)]) return logout(), null; if (0x193 === _0x551e79[_0x2edcce(0x20d)]) return window[_0x2edcce(0x26f)][_0x2edcce(0x22f)]('/form'), null; const _0x2e217c = await _0x551e79[_0x2edcce(0x2a0)](); if (!_0x551e79['ok']) throw new Error(_0x2e217c[_0x2edcce(0x22a)] || _0x2edcce(0x278)[_0x2edcce(0x1fa)](_0x551e79['status'])); return _0x2e217c; } function _0x36a5() { const _0x4b8bda = ['<tr><td\x20colspan=\x227\x22\x20class=\x22text-center\x20py-4\x20text-muted\x22>No\x20users\x20created\x20in\x20D1\x20yet.\x20Click\x20\x22Add\x20New\x20User\x22\x20to\x20create\x20your\x20team\x20accounts.</td></tr>', 'appendChild', '\x22\x20(', '31154eoakzR', 'userModalTitle', 'User\x20\x22', 'Good\x20Afternoon', 'logsTableBody', 'submit', 'login_failed', 'inactive', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<tr>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22px-4\x20fw-semibold\x22>', 'all', 'trim', 'username', '&gt;', 'logUserFilter', 'Min\x208\x20chars\x20with\x20uppercase,\x20lowercase,\x20and\x20a\x20number.', 'remove', 'documentElement', 'message', 'saveUserBtn', 'div', 'role', 'en-US', ')?\x20Their\x20existing\x20records\x20and\x20audit\x20logs\x20will\x20remain.', 'createElement', 'bg-primary-subtle\x20text-primary\x20border-primary-subtle', 'update_user', 'Leave\x20blank\x20to\x20keep\x20existing\x20password.', 'Modal', 'classList', 'hide', 'getItem', 'headers', 'DOMContentLoaded', 'dark', 'location', 'logActionFilter', 'ops_portal_display_name', 'modalStatusGroup', '200', '2237982xgazax', 'all\x200.3s\x20ease', '&amp;', 'bg-danger-subtle\x20text-danger\x20border-danger-subtle', 'HTTP\x20', 'input', 'd-none', 'disabled', 'style', '</td></tr>', 'light', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<tr>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22px-4\x20small\x20text-muted\x20text-nowrap\x22>', 'bi\x20bi-sun-fill\x20text-warning', '\x22\x20title=\x22Edit\x20user\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-pencil\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20type=\x22button\x22\x20class=\x22btn\x20btn-sm\x20', '\x20Events', 'bi-pause-circle', 'className', '<span\x20class=\x22badge\x20bg-secondary-subtle\x20text-secondary\x20border\x20border-secondary-subtle\x22>User</span>', '<span\x20class=\x22badge\x20bg-danger-subtle\x20text-danger\x20border\x20border-danger-subtle\x22>Inactive</span>', '.toggle-user-btn', 'toastContainer', 'bi-exclamation-circle-fill', 'true', 'en-IN', '\x20IST</span>', 'Add\x20New\x20User', '<tr><td\x20colspan=\x226\x22\x20class=\x22text-center\x20py-4\x22><div\x20class=\x22spinner-border\x20spinner-border-sm\x20text-primary\x20me-2\x22></div>Loading\x20logs...</td></tr>', 'ops_portal_token', 'setAttribute', 'map', 'addUserBtn', 'logCountBadge', '\x20me-2\x22></i><span>', '1801248QrwEtJ', 'innerHTML', '.delete-user-btn', 'delete_user', 'join', 'add', 'includes', 'User\x20saved\x20successfully!', 'translateY(-10px)', 'toLocaleTimeString', ',\x20<span\x20class=\x22text-body-emphasis\x20fw-bold\x20ms-1\x22>', 'json', 'body', '37PnidVG', 'click', 'active', 'refreshLogsBtn', '\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20', 'admin', 'modalStatus', 'user', '\x20toggle-user-btn\x22\x20data-id=\x22', '.logout-btn,\x20#logoutBtn', 'created_at', 'show', 'dp_theme', 'ops_portal_user', 'Bearer\x20', 'find', 'getAttribute', 'modalPassword', 'target', 'Good\x20Evening', 'aria-atomic', 'target_type', 'concat', 'ip_address', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22small\x20text-muted\x20text-truncate\x22\x20style=\x22max-width:\x20280px;\x22\x20title=\x22', '\x20Users', 'length', '913626KQckVK', 'display_name', 'Asia/Kolkata', 'currentUserDisplay', 'stringify', 'getElementById', 'toLocaleString', 'details', 'value', '</span>\x20<span\x20class=\x22badge\x20bg-primary-subtle\x20text-primary\x20border\x20border-primary-subtle\x20ms-1\x22>Admin</span>', '/api/admin', 'userForm', '2-digit', 'editUserId', 'status', '<tr><td\x20colspan=\x226\x22\x20class=\x22text-center\x20py-4\x20text-muted\x22>No\x20activity\x20logs\x20match\x20the\x20current\x20filter.</td></tr>', '</span></td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22small\x22>', '<span\x20class=\x22badge\x20bg-primary-subtle\x20text-primary\x20border\x20border-primary-subtle\x22>Admin</span>', 'action', '2246832BUGPGM', 'Deactivate', 'innerText', 'required', 'userModal', 'Administrator', 'modalUsername', '.edit-user-btn', '<tr><td\x20colspan=\x227\x22\x20class=\x22text-center\x20py-4\x22><div\x20class=\x22spinner-border\x20spinner-border-sm\x20text-primary\x20me-2\x22></div>Loading\x20users...</td></tr>', 'aria-live', '&quot;', 'modalRole', 'closest', '3385765KAzfyU', 'success', 'toString', 'application/json', 'getOrCreateInstance', '<span\x20class=\x22spinner-border\x20spinner-border-sm\x20me-2\x22></span>Saving...', '<i\x20class=\x22bi\x20bi-clock-fill\x20text-primary\x22></i>\x20<span>', 'transition', 'preventDefault', 'setItem', 'data-theme', 'error', 'data-bs-theme', '712KJhoaq', 'POST', '&#39;', 'replace', 'modalDisplayName', 'transform', 'polite', 'addEventListener', '</span>\x20<span\x20class=\x22text-body-tertiary\x22>|</span>\x20<span>', 'btn-outline-success', 'create_user', 'numeric', 'Good\x20Night', 'userGreeting', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td><span\x20class=\x22badge\x20border\x20', 'append', '<tr><td\x20colspan=\x226\x22\x20class=\x22text-center\x20py-4\x20text-danger\x22>', '\x20<span\x20class=\x22badge\x20bg-primary-subtle\x20text-primary\x20border\x20border-primary-subtle\x20ms-1\x22>Admin</span>', '&lt;', 'short', 'bi-exclamation-triangle-fill', 'opacity', 'usersTableBody', 'bi-play-circle', 'passwordHelp', 'data-id', 'target_id', '55782bVGYGb', 'change', 'bi-check-circle-fill']; _0x36a5 = function () { return _0x4b8bda; }; return _0x36a5(); } async function loadUsers() { const _0xfc203d = _0x392394, _0x2f507a = document[_0xfc203d(0x204)](_0xfc203d(0x242)); if (_0x2f507a) { _0x2f507a[_0xfc203d(0x296)] = _0xfc203d(0x21a); try { const _0x32dc5e = await adminFetch(''[_0xfc203d(0x1fa)](ADMIN_API, '?action=list_users')); if (!_0x32dc5e) return; allUsers = _0x32dc5e['users'] || [], renderUsersTable(); } catch (_0x1621c1) { _0x2f507a[_0xfc203d(0x296)] = '<tr><td\x20colspan=\x227\x22\x20class=\x22text-center\x20py-4\x20text-danger\x22>'[_0xfc203d(0x1fa)](escapeHtml(_0x1621c1[_0xfc203d(0x25e)]), _0xfc203d(0x27d)); } } } function renderUsersTable() { const _0x1914b7 = _0x392394, _0x2291f6 = document['getElementById']('usersTableBody'), _0x9771d = document['getElementById']('userCountBadge'); _0x2291f6 && (_0x9771d && (_0x9771d['innerText'] = ''[_0x1914b7(0x1fa)](allUsers[_0x1914b7(0x1fe)], _0x1914b7(0x1fd))), 0x0 !== allUsers['length'] ? _0x2291f6[_0x1914b7(0x296)] = allUsers['map'](_0x11a72d => { const _0x5287f1 = _0x1914b7, _0x83296c = _0x5287f1(0x1e9) === _0x11a72d[_0x5287f1(0x261)] ? _0x5287f1(0x210) : _0x5287f1(0x285), _0x3e687a = _0x5287f1(0x1e6) === _0x11a72d[_0x5287f1(0x20d)] ? '<span\x20class=\x22badge\x20bg-success-subtle\x20text-success\x20border\x20border-success-subtle\x22>Active</span>' : _0x5287f1(0x286), _0x2657ee = 'active' === _0x11a72d[_0x5287f1(0x20d)] ? _0x5287f1(0x213) : 'Activate', _0x541309 = _0x5287f1(0x1e6) === _0x11a72d[_0x5287f1(0x20d)] ? 'btn-outline-warning' : _0x5287f1(0x235); return _0x5287f1(0x255)[_0x5287f1(0x1fa)](escapeHtml(_0x11a72d['id']), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22fw-semibold\x20text-primary\x22>')[_0x5287f1(0x1fa)](escapeHtml(_0x11a72d[_0x5287f1(0x258)]), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td>')['concat'](escapeHtml(_0x11a72d[_0x5287f1(0x200)]), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td>')[_0x5287f1(0x1fa)](_0x83296c, '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td>')[_0x5287f1(0x1fa)](_0x3e687a, '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-muted\x20small\x22>')[_0x5287f1(0x1fa)](escapeHtml(_0x11a72d['updated_at'] || _0x11a72d[_0x5287f1(0x1ee)]), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-end\x20px-4\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22d-inline-flex\x20gap-1\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20type=\x22button\x22\x20class=\x22btn\x20btn-sm\x20btn-outline-primary\x20edit-user-btn\x22\x20data-id=\x22')[_0x5287f1(0x1fa)](_0x11a72d['id'], _0x5287f1(0x281))[_0x5287f1(0x1fa)](_0x541309, _0x5287f1(0x1ec))[_0x5287f1(0x1fa)](_0x11a72d['id'], '\x22\x20title=\x22')[_0x5287f1(0x1fa)](_0x2657ee, _0x5287f1(0x1e8))[_0x5287f1(0x1fa)]('active' === _0x11a72d[_0x5287f1(0x20d)] ? _0x5287f1(0x283) : _0x5287f1(0x243), '\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20type=\x22button\x22\x20class=\x22btn\x20btn-sm\x20btn-outline-danger\x20delete-user-btn\x22\x20data-id=\x22')[_0x5287f1(0x1fa)](_0x11a72d['id'], '\x22\x20title=\x22Delete\x20user\x20permanently\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-trash\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</tr>\x0a\x20\x20\x20\x20\x20\x20\x20\x20'); })[_0x1914b7(0x299)]('') : _0x2291f6[_0x1914b7(0x296)] = _0x1914b7(0x24a)); } function openCreateUserModal() { const _0x2e7bb6 = _0x392394; document[_0x2e7bb6(0x204)](_0x2e7bb6(0x24e))['innerText'] = _0x2e7bb6(0x28d), document[_0x2e7bb6(0x204)]('userForm')['reset'](), document[_0x2e7bb6(0x204)]('editUserId')[_0x2e7bb6(0x207)] = '', document[_0x2e7bb6(0x204)](_0x2e7bb6(0x218))['disabled'] = !0x1, document[_0x2e7bb6(0x204)](_0x2e7bb6(0x1f5))[_0x2e7bb6(0x215)] = !0x0, document[_0x2e7bb6(0x204)]('passwordHelp')['innerText'] = _0x2e7bb6(0x25b), document[_0x2e7bb6(0x204)](_0x2e7bb6(0x272))[_0x2e7bb6(0x269)][_0x2e7bb6(0x29a)](_0x2e7bb6(0x27a)), bootstrap['Modal']['getOrCreateInstance'](document[_0x2e7bb6(0x204)](_0x2e7bb6(0x216)))[_0x2e7bb6(0x1ef)](); } function openEditUserModal(_0x194932) { const _0x4ee26f = _0x392394, _0x21e6f6 = allUsers[_0x4ee26f(0x1f3)](_0x474097 => _0x474097['id'] === _0x194932); if (!_0x21e6f6) return; document['getElementById'](_0x4ee26f(0x24e))[_0x4ee26f(0x214)] = 'Edit\x20User:\x20'[_0x4ee26f(0x1fa)](_0x21e6f6['username']), document[_0x4ee26f(0x204)](_0x4ee26f(0x20c))[_0x4ee26f(0x207)] = _0x21e6f6['id'], document[_0x4ee26f(0x204)](_0x4ee26f(0x218))['value'] = _0x21e6f6['username'], document['getElementById']('modalUsername')[_0x4ee26f(0x27b)] = !0x0, document[_0x4ee26f(0x204)]('modalDisplayName')[_0x4ee26f(0x207)] = _0x21e6f6[_0x4ee26f(0x200)], document[_0x4ee26f(0x204)]('modalRole')[_0x4ee26f(0x207)] = _0x21e6f6[_0x4ee26f(0x261)], document[_0x4ee26f(0x204)](_0x4ee26f(0x1ea))[_0x4ee26f(0x207)] = _0x21e6f6[_0x4ee26f(0x20d)], document['getElementById'](_0x4ee26f(0x1f5))[_0x4ee26f(0x207)] = '', document['getElementById'](_0x4ee26f(0x1f5))[_0x4ee26f(0x215)] = !0x1, document[_0x4ee26f(0x204)](_0x4ee26f(0x244))[_0x4ee26f(0x214)] = _0x4ee26f(0x267), document[_0x4ee26f(0x204)](_0x4ee26f(0x272))[_0x4ee26f(0x269)][_0x4ee26f(0x25c)](_0x4ee26f(0x27a)), bootstrap[_0x4ee26f(0x268)][_0x4ee26f(0x223)](document[_0x4ee26f(0x204)](_0x4ee26f(0x216)))[_0x4ee26f(0x1ef)](); } async function handleUserFormSubmit(_0x284f93) { const _0x19a85e = _0x392394; _0x284f93['preventDefault'](); const _0x52c9db = document['getElementById'](_0x19a85e(0x25f)), _0x54cfcd = _0x52c9db[_0x19a85e(0x296)]; _0x52c9db['disabled'] = !0x0, _0x52c9db[_0x19a85e(0x296)] = _0x19a85e(0x224); const _0x1944fb = document[_0x19a85e(0x204)](_0x19a85e(0x20c))[_0x19a85e(0x207)], _0x4f637b = document[_0x19a85e(0x204)](_0x19a85e(0x218))[_0x19a85e(0x207)][_0x19a85e(0x257)](), _0x1ffcc5 = document[_0x19a85e(0x204)](_0x19a85e(0x230))['value'][_0x19a85e(0x257)](), _0x24ca7a = document['getElementById'](_0x19a85e(0x21d))[_0x19a85e(0x207)], _0x1631db = document[_0x19a85e(0x204)](_0x19a85e(0x1ea))['value'], _0x50fcb1 = document['getElementById'](_0x19a85e(0x1f5))[_0x19a85e(0x207)]; try { const _0x19d232 = _0x1944fb ? { 'action': _0x19a85e(0x266), 'id': Number(_0x1944fb), 'displayName': _0x1ffcc5, 'role': _0x24ca7a, 'status': _0x1631db, 'password': _0x50fcb1 } : { 'action': _0x19a85e(0x236), 'username': _0x4f637b, 'displayName': _0x1ffcc5, 'role': _0x24ca7a, 'password': _0x50fcb1 }, _0x2b345c = await adminFetch(ADMIN_API, { 'method': _0x19a85e(0x22d), 'headers': { 'Content-Type': 'application/json' }, 'body': JSON[_0x19a85e(0x203)](_0x19d232) }); if (!_0x2b345c) return; showToast(_0x2b345c[_0x19a85e(0x25e)] || _0x19a85e(0x29c), _0x19a85e(0x220)), bootstrap[_0x19a85e(0x268)][_0x19a85e(0x223)](document[_0x19a85e(0x204)](_0x19a85e(0x216)))[_0x19a85e(0x26a)](), await Promise[_0x19a85e(0x256)]([loadUsers(), loadLogs()]); } catch (_0x2c08b5) { showToast(_0x2c08b5[_0x19a85e(0x25e)], _0x19a85e(0x22a)); } finally { _0x52c9db[_0x19a85e(0x27b)] = !0x1, _0x52c9db[_0x19a85e(0x296)] = _0x54cfcd; } } async function toggleUserStatus(_0x2f2c24) { const _0x1e50d3 = _0x392394, _0x12c4f4 = allUsers[_0x1e50d3(0x1f3)](_0x466d5d => _0x466d5d['id'] === _0x2f2c24); if (!_0x12c4f4) return; const _0x1a56ad = _0x1e50d3(0x1e6) === _0x12c4f4[_0x1e50d3(0x20d)] ? _0x1e50d3(0x254) : _0x1e50d3(0x1e6); try { if (!await adminFetch(ADMIN_API, { 'method': _0x1e50d3(0x22d), 'headers': { 'Content-Type': _0x1e50d3(0x222) }, 'body': JSON['stringify']({ 'action': _0x1e50d3(0x266), 'id': _0x12c4f4['id'], 'displayName': _0x12c4f4[_0x1e50d3(0x200)], 'role': _0x12c4f4[_0x1e50d3(0x261)], 'status': _0x1a56ad }) })) return; showToast(_0x1e50d3(0x24f)[_0x1e50d3(0x1fa)](_0x12c4f4['username'], '\x22\x20is\x20now\x20')[_0x1e50d3(0x1fa)](_0x1a56ad, '.'), 'success'), await Promise[_0x1e50d3(0x256)]([loadUsers(), loadLogs()]); } catch (_0x233522) { showToast(_0x233522[_0x1e50d3(0x25e)], _0x1e50d3(0x22a)); } } function _0x54ca(_0x561514, _0x50c535) { _0x561514 = _0x561514 - 0x1e6; const _0x36a55b = _0x36a5(); let _0x54caff = _0x36a55b[_0x561514]; return _0x54caff; } async function deleteUser(_0x142106) { const _0x1cc8cf = _0x392394, _0x336e12 = allUsers[_0x1cc8cf(0x1f3)](_0x58cbea => _0x58cbea['id'] === _0x142106); if (_0x336e12 && confirm('Permanently\x20delete\x20user\x20\x22'[_0x1cc8cf(0x1fa)](_0x336e12[_0x1cc8cf(0x258)], _0x1cc8cf(0x24c))[_0x1cc8cf(0x1fa)](_0x336e12[_0x1cc8cf(0x200)], _0x1cc8cf(0x263)))) try { const _0x5d0be6 = await adminFetch(ADMIN_API, { 'method': 'POST', 'headers': { 'Content-Type': 'application/json' }, 'body': JSON['stringify']({ 'action': _0x1cc8cf(0x298), 'id': _0x336e12['id'], 'permanent': !0x0 }) }); if (!_0x5d0be6) return; showToast(_0x5d0be6[_0x1cc8cf(0x25e)], _0x1cc8cf(0x220)), await Promise[_0x1cc8cf(0x256)]([loadUsers(), loadLogs()]); } catch (_0x5477c1) { showToast(_0x5477c1[_0x1cc8cf(0x25e)], _0x1cc8cf(0x22a)); } } async function loadLogs() { const _0x55e8b2 = _0x392394, _0x4f24dc = document[_0x55e8b2(0x204)](_0x55e8b2(0x251)); if (!_0x4f24dc) return; const _0x290536 = (document['getElementById']('logUserFilter')?.[_0x55e8b2(0x207)] || '')[_0x55e8b2(0x257)](), _0x5ac0c9 = (document[_0x55e8b2(0x204)](_0x55e8b2(0x270))?.[_0x55e8b2(0x207)] || '')[_0x55e8b2(0x257)](), _0x4b6105 = new URLSearchParams({ 'action': 'logs', 'limit': _0x55e8b2(0x273) }); _0x290536 && _0x4b6105[_0x55e8b2(0x23b)](_0x55e8b2(0x258), _0x290536), _0x5ac0c9 && _0x4b6105[_0x55e8b2(0x23b)]('action_filter', _0x5ac0c9), _0x4f24dc[_0x55e8b2(0x296)] = _0x55e8b2(0x28e); try { const _0x52a1f7 = await adminFetch(''[_0x55e8b2(0x1fa)](ADMIN_API, '?')[_0x55e8b2(0x1fa)](_0x4b6105[_0x55e8b2(0x221)]())); if (!_0x52a1f7) return; allLogs = _0x52a1f7['logs'] || [], renderLogsTable(); } catch (_0x3b00ea) { _0x4f24dc['innerHTML'] = _0x55e8b2(0x23c)['concat'](escapeHtml(_0x3b00ea[_0x55e8b2(0x25e)]), _0x55e8b2(0x27d)); } } function renderLogsTable() { const _0x3cbe85 = _0x392394, _0x10e799 = document['getElementById'](_0x3cbe85(0x251)), _0x33136e = document[_0x3cbe85(0x204)](_0x3cbe85(0x293)); if (!_0x10e799) return; if (_0x33136e && (_0x33136e[_0x3cbe85(0x214)] = ''['concat'](allLogs['length'], _0x3cbe85(0x282))), 0x0 === allLogs[_0x3cbe85(0x1fe)]) return void (_0x10e799[_0x3cbe85(0x296)] = _0x3cbe85(0x20e)); _0x10e799[_0x3cbe85(0x296)] = allLogs[_0x3cbe85(0x291)](_0xc443aa => { const _0x597b8f = _0x3cbe85, _0x5d8719 = _0xc443aa[_0x597b8f(0x1f9)] ? ''[_0x597b8f(0x1fa)](_0xc443aa[_0x597b8f(0x1f9)])[_0x597b8f(0x1fa)](_0xc443aa[_0x597b8f(0x246)] ? ':\x20' + _0xc443aa[_0x597b8f(0x246)] : '') : '-'; return _0x597b8f(0x27f)[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa['timestamp']), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22fw-semibold\x22>')[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa[_0x597b8f(0x258)]), _0x597b8f(0x23a))[_0x597b8f(0x1fa)]((_0x3ca7d5 = _0xc443aa[_0x597b8f(0x211)], 'login' === _0x3ca7d5 ? 'bg-success-subtle\x20text-success\x20border-success-subtle' : _0x597b8f(0x253) === _0x3ca7d5 || 'delete_user' === _0x3ca7d5 ? _0x597b8f(0x277) : _0x3ca7d5[_0x597b8f(0x29b)](_0x597b8f(0x1eb)) ? _0x597b8f(0x265) : 'bg-info-subtle\x20text-info\x20border-info-subtle'), '\x22>')[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa[_0x597b8f(0x211)]), _0x597b8f(0x20f))['concat'](escapeHtml(_0x5d8719), _0x597b8f(0x1fc))[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa['details'] || ''), '\x22>')[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa[_0x597b8f(0x206)] || '-'), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22px-4\x20small\x20text-muted\x20text-nowrap\x22>')[_0x597b8f(0x1fa)](escapeHtml(_0xc443aa[_0x597b8f(0x1fb)] || '-'), '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</tr>\x0a\x20\x20\x20\x20\x20\x20\x20\x20'); var _0x3ca7d5; })[_0x3cbe85(0x299)](''); } document[_0x392394(0x233)](_0x392394(0x26d), () => { const _0x3afc00 = _0x392394; initTheme(), startISTClock(); const _0x51d48b = sessionStorage[_0x3afc00(0x26b)](_0x3afc00(0x271)) || sessionStorage['getItem'](_0x3afc00(0x1f1)) || 'Administrator', _0xe1585c = document[_0x3afc00(0x204)](_0x3afc00(0x202)); let _0x26c2ef; _0xe1585c && (_0xe1585c['innerHTML'] = ''[_0x3afc00(0x1fa)](escapeHtml(_0x51d48b), _0x3afc00(0x23d))), document['querySelectorAll'](_0x3afc00(0x1ed))['forEach'](_0x2bd0c4 => { const _0x383424 = _0x3afc00; _0x2bd0c4[_0x383424(0x233)](_0x383424(0x2a3), _0x25b8ff => { const _0x5c805e = _0x383424; _0x25b8ff[_0x5c805e(0x227)](), logout(); }); }), document[_0x3afc00(0x204)](_0x3afc00(0x292))?.[_0x3afc00(0x233)](_0x3afc00(0x2a3), openCreateUserModal), document[_0x3afc00(0x204)](_0x3afc00(0x20a))?.[_0x3afc00(0x233)](_0x3afc00(0x252), handleUserFormSubmit), document['getElementById']('usersTableBody')?.[_0x3afc00(0x233)](_0x3afc00(0x2a3), _0x3a294f => { const _0x2e9dbe = _0x3afc00, _0x37f740 = _0x3a294f['target'][_0x2e9dbe(0x21e)](_0x2e9dbe(0x219)); if (_0x37f740) return void openEditUserModal(Number(_0x37f740[_0x2e9dbe(0x1f4)](_0x2e9dbe(0x245)))); const _0x1f0445 = _0x3a294f[_0x2e9dbe(0x1f6)][_0x2e9dbe(0x21e)](_0x2e9dbe(0x287)); if (_0x1f0445) return void toggleUserStatus(Number(_0x1f0445['getAttribute'](_0x2e9dbe(0x245)))); const _0x30058a = _0x3a294f[_0x2e9dbe(0x1f6)][_0x2e9dbe(0x21e)](_0x2e9dbe(0x297)); _0x30058a && deleteUser(Number(_0x30058a[_0x2e9dbe(0x1f4)](_0x2e9dbe(0x245)))); }), document[_0x3afc00(0x204)](_0x3afc00(0x1e7))?.[_0x3afc00(0x233)](_0x3afc00(0x2a3), loadLogs), document[_0x3afc00(0x204)](_0x3afc00(0x270))?.[_0x3afc00(0x233)](_0x3afc00(0x248), loadLogs), document[_0x3afc00(0x204)](_0x3afc00(0x25a))?.['addEventListener'](_0x3afc00(0x279), () => { clearTimeout(_0x26c2ef), _0x26c2ef = setTimeout(loadLogs, 0x12c); }), loadUsers(), loadLogs(); });
+// ==========================================
+// DeG - Data Purity Operations Portal
+// Admin Panel Logic (Users & Audit Logs)
+// ==========================================
+
+const ADMIN_API = '/api/admin';
+let allUsers = [];
+let allLogs = [];
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function showToast(message, type = 'info', duration = 3500) {
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        container.setAttribute('aria-live', 'polite');
+        container.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+
+    let iconClass = 'bi-info-circle-fill';
+    if (type === 'success') iconClass = 'bi-check-circle-fill';
+    else if (type === 'error') iconClass = 'bi-exclamation-triangle-fill';
+    else if (type === 'warning') iconClass = 'bi-exclamation-circle-fill';
+
+    toast.innerHTML = `<i class="bi ${iconClass} me-2"></i><span>${escapeHtml(message)}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+function initTheme() {
+    const saved = localStorage.getItem('dp_theme') || 'light';
+    applyTheme(saved);
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+    }
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('dp_theme', theme);
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+        icon.className = theme === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-fill';
+    }
+}
+
+function getISTGreeting(hour) {
+    if (hour >= 5 && hour < 12) return 'Good Morning';
+    if (hour >= 12 && hour < 17) return 'Good Afternoon';
+    if (hour >= 17 && hour < 21) return 'Good Evening';
+    return 'Good Night';
+}
+
+function startISTClock() {
+    const clockEl = document.getElementById('istClock');
+    const greetingEl = document.getElementById('userGreeting');
+    if (!clockEl && !greetingEl) return;
+
+    const displayName = sessionStorage.getItem('ops_portal_display_name') || sessionStorage.getItem('ops_portal_user') || 'Administrator';
+    const adminBadge = ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Admin</span>';
+
+    const update = () => {
+        const now = new Date();
+        const istHour = parseInt(now.toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            hour12: false
+        }), 10) % 24;
+
+        if (greetingEl) {
+            const greeting = getISTGreeting(istHour);
+            greetingEl.innerHTML = `<i class="bi bi-sun-fill text-warning me-1"></i> ${greeting}, <span class="text-body-emphasis fw-bold ms-1">${escapeHtml(displayName)}</span>${adminBadge}`;
+        }
+
+        if (clockEl) {
+            const dayDate = now.toLocaleDateString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            const timeStr = now.toLocaleTimeString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            clockEl.innerHTML = `<i class="bi bi-clock-fill text-primary"></i> <span>${dayDate}</span> <span class="text-body-tertiary">|</span> <span>${timeStr} IST</span>`;
+        }
+    };
+    update();
+    setInterval(update, 1000);
+}
+
+async function adminFetch(url, options = {}) {
+    const token = sessionStorage.getItem('ops_portal_token') || '';
+    const headers = {
+        ...(options.headers || {}),
+        'Authorization': 'Bearer ' + token
+    };
+    const response = await fetch(url, { ...options, headers });
+
+    if (response.status === 401) {
+        logout();
+        return null;
+    }
+    if (response.status === 403) {
+        window.location.replace('/form');
+        return null;
+    }
+
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error(data.error || `HTTP ${response.status}`);
+    }
+    return data;
+}
+
+// ==========================================
+// Users Management
+// ==========================================
+async function loadUsers() {
+    const tbody = document.getElementById('usersTableBody');
+    if (!tbody) return;
+
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading users...</td></tr>`;
+    try {
+        const data = await adminFetch(`${ADMIN_API}?action=list_users`);
+        if (!data) return;
+        allUsers = data.users || [];
+        renderUsersTable();
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function renderUsersTable() {
+    const tbody = document.getElementById('usersTableBody');
+    const countBadge = document.getElementById('userCountBadge');
+    if (!tbody) return;
+
+    if (countBadge) countBadge.innerText = `${allUsers.length} Users`;
+
+    if (allUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No users created in D1 yet. Click "Add New User" to create your team accounts.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = allUsers.map(u => {
+        const roleBadge = u.role === 'admin'
+            ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Admin</span>`
+            : `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">User</span>`;
+
+        const statusBadge = u.status === 'active'
+            ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>`
+            : `<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactive</span>`;
+
+        const toggleActionLabel = u.status === 'active' ? 'Deactivate' : 'Activate';
+        const toggleBtnClass = u.status === 'active' ? 'btn-outline-warning' : 'btn-outline-success';
+
+        return `
+            <tr>
+                <td class="px-4 fw-semibold">${escapeHtml(u.id)}</td>
+                <td class="fw-semibold text-primary">${escapeHtml(u.username)}</td>
+                <td>${escapeHtml(u.display_name)}</td>
+                <td>${roleBadge}</td>
+                <td>${statusBadge}</td>
+                <td class="text-muted small">${escapeHtml(u.updated_at || u.created_at)}</td>
+                <td class="text-end px-4">
+                    <div class="d-inline-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-primary edit-user-btn" data-id="${u.id}" title="Edit user">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm ${toggleBtnClass} toggle-user-btn" data-id="${u.id}" title="${toggleActionLabel}">
+                            <i class="bi ${u.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle'}"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger delete-user-btn" data-id="${u.id}" title="Delete user permanently">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function openCreateUserModal() {
+    document.getElementById('userModalTitle').innerText = 'Add New User';
+    document.getElementById('userForm').reset();
+    document.getElementById('editUserId').value = '';
+    document.getElementById('modalUsername').disabled = false;
+    document.getElementById('modalPassword').required = true;
+    document.getElementById('passwordHelp').innerText = 'Min 8 chars with uppercase, lowercase, and a number.';
+    document.getElementById('modalStatusGroup').classList.add('d-none');
+
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal'));
+    modal.show();
+}
+
+function openEditUserModal(userId) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+
+    document.getElementById('userModalTitle').innerText = `Edit User: ${user.username}`;
+    document.getElementById('editUserId').value = user.id;
+    document.getElementById('modalUsername').value = user.username;
+    document.getElementById('modalUsername').disabled = true;
+    document.getElementById('modalDisplayName').value = user.display_name;
+    document.getElementById('modalRole').value = user.role;
+    document.getElementById('modalStatus').value = user.status;
+    document.getElementById('modalPassword').value = '';
+    document.getElementById('modalPassword').required = false;
+    document.getElementById('passwordHelp').innerText = 'Leave blank to keep existing password.';
+    document.getElementById('modalStatusGroup').classList.remove('d-none');
+
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal'));
+    modal.show();
+}
+
+async function handleUserFormSubmit(e) {
+    e.preventDefault();
+    const saveBtn = document.getElementById('saveUserBtn');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+
+    const editId = document.getElementById('editUserId').value;
+    const username = document.getElementById('modalUsername').value.trim();
+    const displayName = document.getElementById('modalDisplayName').value.trim();
+    const role = document.getElementById('modalRole').value;
+    const status = document.getElementById('modalStatus').value;
+    const password = document.getElementById('modalPassword').value;
+
+    try {
+        const payload = editId
+            ? { action: 'update_user', id: Number(editId), displayName, role, status, password }
+            : { action: 'create_user', username, displayName, role, password };
+
+        const data = await adminFetch(ADMIN_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!data) return;
+
+        showToast(data.message || 'User saved successfully!', 'success');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('userModal')).hide();
+        await Promise.all([loadUsers(), loadLogs()]);
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+    }
+}
+
+async function toggleUserStatus(userId) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+    const newStatus = user.status === 'active' ? 'inactive' : 'active';
+    try {
+        const data = await adminFetch(ADMIN_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'update_user',
+                id: user.id,
+                displayName: user.display_name,
+                role: user.role,
+                status: newStatus
+            })
+        });
+        if (!data) return;
+        showToast(`User "${user.username}" is now ${newStatus}.`, 'success');
+        await Promise.all([loadUsers(), loadLogs()]);
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+async function deleteUser(userId) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) return;
+    if (!confirm(`Permanently delete user "${user.username}" (${user.display_name})? Their existing records and audit logs will remain.`)) {
+        return;
+    }
+    try {
+        const data = await adminFetch(ADMIN_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete_user', id: user.id, permanent: true })
+        });
+        if (!data) return;
+        showToast(data.message, 'success');
+        await Promise.all([loadUsers(), loadLogs()]);
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+// ==========================================
+// Audit Logs
+// ==========================================
+async function loadLogs() {
+    const tbody = document.getElementById('logsTableBody');
+    if (!tbody) return;
+
+    const userFilter = (document.getElementById('logUserFilter')?.value || '').trim();
+    const actionFilter = (document.getElementById('logActionFilter')?.value || '').trim();
+
+    const params = new URLSearchParams({ action: 'logs', limit: '200' });
+    if (userFilter) params.append('username', userFilter);
+    if (actionFilter) params.append('action_filter', actionFilter);
+
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading logs...</td></tr>`;
+    try {
+        const data = await adminFetch(`${ADMIN_API}?${params.toString()}`);
+        if (!data) return;
+        allLogs = data.logs || [];
+        renderLogsTable();
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+function renderLogsTable() {
+    const tbody = document.getElementById('logsTableBody');
+    const countBadge = document.getElementById('logCountBadge');
+    if (!tbody) return;
+
+    if (countBadge) countBadge.innerText = `${allLogs.length} Events`;
+
+    if (allLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No activity logs match the current filter.</td></tr>`;
+        return;
+    }
+
+    const actionBadgeClass = (act) => {
+        if (act === 'login') return 'bg-success-subtle text-success border-success-subtle';
+        if (act === 'login_failed' || act === 'delete_user') return 'bg-danger-subtle text-danger border-danger-subtle';
+        if (act.includes('user')) return 'bg-primary-subtle text-primary border-primary-subtle';
+        return 'bg-info-subtle text-info border-info-subtle';
+    };
+
+    tbody.innerHTML = allLogs.map(log => {
+        const targetText = log.target_type
+            ? `${log.target_type}${log.target_id ? ': ' + log.target_id : ''}`
+            : '-';
+
+        return `
+            <tr>
+                <td class="px-4 small text-muted text-nowrap">${escapeHtml(log.timestamp)}</td>
+                <td class="fw-semibold">${escapeHtml(log.username)}</td>
+                <td><span class="badge border ${actionBadgeClass(log.action)}">${escapeHtml(log.action)}</span></td>
+                <td class="small">${escapeHtml(targetText)}</td>
+                <td class="small text-muted text-truncate" style="max-width: 280px;" title="${escapeHtml(log.details || '')}">${escapeHtml(log.details || '-')}</td>
+                <td class="px-4 small text-muted text-nowrap">${escapeHtml(log.ip_address || '-')}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// ==========================================
+// Initialization
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    startISTClock();
+
+    const navAvatar = document.getElementById('navProfileAvatar');
+    const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
+    if (navAvatar && avatarData && avatarData.startsWith('data:image/')) {
+        navAvatar.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
+    }
+
+    const displayName = sessionStorage.getItem('ops_portal_display_name') || sessionStorage.getItem('ops_portal_user') || 'Administrator';
+    const userDisplay = document.getElementById('currentUserDisplay');
+    if (userDisplay) {
+        userDisplay.innerHTML = `${escapeHtml(displayName)} <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Admin</span>`;
+    }
+
+    document.querySelectorAll('.logout-btn, #logoutBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+    });
+
+    document.getElementById('addUserBtn')?.addEventListener('click', openCreateUserModal);
+    document.getElementById('userForm')?.addEventListener('submit', handleUserFormSubmit);
+
+    document.getElementById('usersTableBody')?.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-user-btn');
+        if (editBtn) {
+            openEditUserModal(Number(editBtn.getAttribute('data-id')));
+            return;
+        }
+        const toggleBtn = e.target.closest('.toggle-user-btn');
+        if (toggleBtn) {
+            toggleUserStatus(Number(toggleBtn.getAttribute('data-id')));
+            return;
+        }
+        const delBtn = e.target.closest('.delete-user-btn');
+        if (delBtn) {
+            deleteUser(Number(delBtn.getAttribute('data-id')));
+        }
+    });
+
+    document.getElementById('refreshLogsBtn')?.addEventListener('click', loadLogs);
+    document.getElementById('logActionFilter')?.addEventListener('change', loadLogs);
+
+    let logSearchTimer;
+    document.getElementById('logUserFilter')?.addEventListener('input', () => {
+        clearTimeout(logSearchTimer);
+        logSearchTimer = setTimeout(loadLogs, 300);
+    });
+
+    loadUsers();
+    loadLogs();
+});
+

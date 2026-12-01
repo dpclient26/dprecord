@@ -109,59 +109,209 @@ function startISTClock() {
 }
 
 // ==========================================
-// Self-Service Password Change (Username locked/read-only)
+// Navbar Profile Avatar & Account Settings
+// (Editable Username w/ Availability Check, Password & Photo)
 // ==========================================
+function renderNavbarAvatar() {
+    const avatarEl = document.getElementById('navProfileAvatar');
+    if (!avatarEl) return;
+    const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
+    if (avatarData && avatarData.startsWith('data:image/')) {
+        avatarEl.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
+    } else {
+        avatarEl.innerHTML = '<i class="bi bi-person"></i>';
+    }
+}
+
+function resizeImageToAvatarDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const size = 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+            };
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.readAsDataURL(file);
+    });
+}
+
 function setupChangePasswordModal() {
     const openBtn = document.getElementById('changePasswordBtn');
+    const navAvatarBtn = document.getElementById('navProfileAvatar');
     const modalEl = document.getElementById('changePasswordModal');
     const form = document.getElementById('changePasswordForm');
-    if (!openBtn || !modalEl || !form) return;
+    if (!modalEl || !form) return;
 
-    openBtn.addEventListener('click', () => {
+    let pendingAvatar = undefined;
+    let usernameAvailable = true;
+    let checkTimer = null;
+
+    const usernameInput = document.getElementById('cpUsername');
+    const feedbackEl = document.getElementById('cpUsernameFeedback');
+    const previewEl = document.getElementById('cpAvatarPreview');
+    const fileInput = document.getElementById('cpAvatarFile');
+    const removeAvatarBtn = document.getElementById('cpRemoveAvatarBtn');
+
+    const updateAvatarPreview = (dataUrl) => {
+        if (!previewEl) return;
+        if (dataUrl && dataUrl.startsWith('data:image/')) {
+            previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview" class="w-100 h-100 rounded-circle object-fit-cover">`;
+            if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
+        } else {
+            previewEl.innerHTML = '<i class="bi bi-person fs-3"></i>';
+            if (removeAvatarBtn) removeAvatarBtn.classList.add('d-none');
+        }
+    };
+
+    const openModal = () => {
         form.reset();
-        const usernameInput = document.getElementById('cpUsername');
+        pendingAvatar = undefined;
+        usernameAvailable = true;
+        const currentUsername = sessionStorage.getItem('ops_portal_user') || '';
         const displayInput = document.getElementById('cpDisplayName');
-        if (usernameInput) usernameInput.value = sessionStorage.getItem('ops_portal_user') || '';
+        if (usernameInput) usernameInput.value = currentUsername;
         if (displayInput) displayInput.value = getCurrentUserDisplayName();
+        if (feedbackEl) {
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'form-text small';
+        }
+        updateAvatarPreview(sessionStorage.getItem('ops_portal_avatar') || '');
         bootstrap.Modal.getOrCreateInstance(modalEl).show();
-    });
+    };
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (navAvatarBtn) {
+        navAvatarBtn.style.cursor = 'pointer';
+        navAvatarBtn.addEventListener('click', openModal);
+    }
+
+    const checkUsername = async () => {
+        if (!usernameInput || !feedbackEl) return true;
+        const candidate = usernameInput.value.trim();
+        const currentUsername = sessionStorage.getItem('ops_portal_user') || '';
+        if (!candidate || candidate.toLowerCase() === currentUsername.toLowerCase()) {
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'form-text small';
+            usernameAvailable = true;
+            return true;
+        }
+        feedbackEl.textContent = 'Checking availability...';
+        feedbackEl.className = 'form-text small text-muted';
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + (sessionStorage.getItem('ops_portal_token') || '')
+                },
+                body: JSON.stringify({ action: 'check_username', username: candidate })
+            });
+            const data = await res.json();
+            usernameAvailable = Boolean(data.available);
+            feedbackEl.textContent = data.message || '';
+            feedbackEl.className = `form-text small ${usernameAvailable ? 'text-success' : 'text-danger'}`;
+            return usernameAvailable;
+        } catch {
+            return true;
+        }
+    };
+
+    if (usernameInput) {
+        usernameInput.addEventListener('input', () => {
+            clearTimeout(checkTimer);
+            checkTimer = setTimeout(checkUsername, 400);
+        });
+        usernameInput.addEventListener('blur', checkUsername);
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                pendingAvatar = await resizeImageToAvatarDataUrl(file);
+                updateAvatarPreview(pendingAvatar);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    }
+
+    if (removeAvatarBtn) {
+        removeAvatarBtn.addEventListener('click', () => {
+            pendingAvatar = '';
+            if (fileInput) fileInput.value = '';
+            updateAvatarPreview('');
+        });
+    }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const saveBtn = document.getElementById('cpSaveBtn');
-        const origHtml = saveBtn ? saveBtn.innerHTML : 'Update Password';
+        const origHtml = saveBtn ? saveBtn.innerHTML : 'Save Changes';
+        const newUsername = usernameInput ? usernameInput.value.trim() : '';
         const currentPassword = document.getElementById('cpCurrentPassword')?.value || '';
         const newPassword = document.getElementById('cpNewPassword')?.value || '';
         const confirmPassword = document.getElementById('cpConfirmPassword')?.value || '';
 
-        if (newPassword !== confirmPassword) {
+        if (newPassword && newPassword !== confirmPassword) {
             showToast('New password and confirmation do not match.', 'warning');
+            return;
+        }
+
+        if (!usernameAvailable) {
+            showToast('Please choose an available username.', 'warning');
             return;
         }
 
         if (saveBtn) {
             saveBtn.disabled = true;
-            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Updating...';
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
         }
 
         try {
+            const payload = {
+                action: 'update_profile',
+                newUsername,
+                currentPassword,
+                newPassword
+            };
+            if (pendingAvatar !== undefined) {
+                payload.avatar = pendingAvatar;
+            }
+
             const response = await fetch('/api/auth', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': 'Bearer ' + (sessionStorage.getItem('ops_portal_token') || '')
                 },
-                body: JSON.stringify({
-                    action: 'change_password',
-                    currentPassword,
-                    newPassword
-                })
+                body: JSON.stringify(payload)
             });
             const data = await response.json();
             if (!response.ok) {
-                throw new Error(data.error || 'Failed to update password.');
+                throw new Error(data.error || 'Failed to update account settings.');
             }
-            showToast(data.message || 'Password updated successfully!', 'success');
+            if (data.token) sessionStorage.setItem('ops_portal_token', data.token);
+            if (data.username) sessionStorage.setItem('ops_portal_user', data.username);
+            if (Object.prototype.hasOwnProperty.call(data, 'avatar')) {
+                sessionStorage.setItem('ops_portal_avatar', data.avatar || '');
+                renderNavbarAvatar();
+            }
+            showToast(data.message || 'Account settings updated!', 'success');
             bootstrap.Modal.getOrCreateInstance(modalEl).hide();
             form.reset();
         } catch (err) {
@@ -253,6 +403,7 @@ function applyTheme(theme) {
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     startISTClock();
+    renderNavbarAvatar();
     setupChangePasswordModal();
 
     // Attach global logout button listeners (replaces inline onclick for CSP)

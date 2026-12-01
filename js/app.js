@@ -1,1 +1,1597 @@
-const _0x1876fa = _0x6d09; (function (_0x561c0a, _0x1ede34) { const _0x283e23 = _0x6d09, _0x307f84 = _0x561c0a(); while (!![]) { try { const _0x5b7e1a = parseInt(_0x283e23(0x141)) / 0x1 + -parseInt(_0x283e23(0x151)) / 0x2 * (-parseInt(_0x283e23(0x1bd)) / 0x3) + parseInt(_0x283e23(0xae)) / 0x4 * (-parseInt(_0x283e23(0x19a)) / 0x5) + parseInt(_0x283e23(0x16c)) / 0x6 + parseInt(_0x283e23(0x82)) / 0x7 * (-parseInt(_0x283e23(0x145)) / 0x8) + parseInt(_0x283e23(0x1d2)) / 0x9 + -parseInt(_0x283e23(0x112)) / 0xa * (parseInt(_0x283e23(0x1cf)) / 0xb); if (_0x5b7e1a === _0x1ede34) break; else _0x307f84['push'](_0x307f84['shift']()); } catch (_0x57affe) { _0x307f84['push'](_0x307f84['shift']()); } } }(_0x393a, 0x2418d)); const scriptURL = _0x1876fa(0x88); let allRecords = [], filteredRecords = [], currentPage = 0x1; const recordsPerPage = 0xa; let currentFilter = 'all', selectedPerson = 'all', searchQuery = ''; const DEFAULT_MEMBERS = [_0x1876fa(0x1c0), 'Ganesh\x20Velu', _0x1876fa(0x168), _0x1876fa(0x15b), _0x1876fa(0x9e), _0x1876fa(0xca)], EXCLUDED_MEMBERS = ['Martina\x20Maria\x20Pushpam', _0x1876fa(0x77)], CACHE_KEY = _0x1876fa(0xf7), CACHE_TTL = 0xea60; function getCurrentUserRole() { const _0x4d19ef = _0x1876fa; return sessionStorage[_0x4d19ef(0x1d7)](_0x4d19ef(0x102)) || _0x4d19ef(0x124); } function getCurrentUserDisplayName() { const _0x402af5 = _0x1876fa; return (sessionStorage[_0x402af5(0x1d7)]('ops_portal_display_name') || sessionStorage['getItem'](_0x402af5(0x144)) || '')[_0x402af5(0x14b)](); } function isCurrentUserAdmin() { const _0x4f7878 = _0x1876fa; return _0x4f7878(0x10d) === getCurrentUserRole(); } function canEditRecord(_0x459e7b) { const _0x5479be = _0x1876fa; if (isCurrentUserAdmin()) return !0x0; const _0x3afaf3 = (_0x459e7b && _0x459e7b['Action\x20Taken\x20By'] || '')[_0x5479be(0x14b)]()[_0x5479be(0x1d4)](), _0x2c6202 = getCurrentUserDisplayName()[_0x5479be(0x1d4)](), _0x66ee72 = (sessionStorage['getItem'](_0x5479be(0x144)) || '')[_0x5479be(0x14b)]()[_0x5479be(0x1d4)](); return Boolean(_0x3afaf3 && (_0x2c6202 && _0x3afaf3 === _0x2c6202 || _0x66ee72 && _0x3afaf3 === _0x66ee72)); } function getISTGreeting(_0x1912d8) { const _0x188b20 = _0x1876fa; return _0x1912d8 >= 0x5 && _0x1912d8 < 0xc ? 'Good\x20Morning' : _0x1912d8 >= 0xc && _0x1912d8 < 0x10 ? _0x188b20(0x101) : _0x1912d8 >= 0x10 && _0x1912d8 < 0x15 ? _0x188b20(0x73) : _0x188b20(0x11b); } function startISTClock() { const _0x466f87 = _0x1876fa, _0x327811 = document[_0x466f87(0xac)](_0x466f87(0x12c)), _0x219c29 = document[_0x466f87(0xac)]('userGreeting'); if (!_0x327811 && !_0x219c29) return; const _0x117879 = getCurrentUserDisplayName() || _0x466f87(0x195), _0x143bcf = isCurrentUserAdmin() ? _0x466f87(0x84) : '', _0x188a9e = () => { const _0x30c5ae = _0x466f87, _0xc3cf13 = new Date(), _0x626025 = parseInt(_0xc3cf13[_0x30c5ae(0x163)](_0x30c5ae(0x79), { 'timeZone': 'Asia/Kolkata', 'hour': _0x30c5ae(0xe5), 'hour12': !0x1 }), 0xa) % 0x18; if (_0x219c29) { const _0xce1c02 = getISTGreeting(_0x626025); _0x219c29[_0x30c5ae(0x12f)] = _0x30c5ae(0x89)['concat'](_0xce1c02, _0x30c5ae(0x16e))[_0x30c5ae(0xf5)](escapeHtml(_0x117879), _0x30c5ae(0x134))[_0x30c5ae(0xf5)](_0x143bcf); } if (_0x327811) { const _0x4e7afc = _0xc3cf13[_0x30c5ae(0x191)](_0x30c5ae(0xd4), { 'timeZone': 'Asia/Kolkata', 'weekday': _0x30c5ae(0x147), 'day': _0x30c5ae(0xe5), 'month': _0x30c5ae(0x147), 'year': _0x30c5ae(0x175) }), _0x4eaea9 = _0xc3cf13[_0x30c5ae(0xa5)](_0x30c5ae(0xd4), { 'timeZone': _0x30c5ae(0xc8), 'hour': _0x30c5ae(0xe5), 'minute': _0x30c5ae(0xe5), 'second': _0x30c5ae(0xe5), 'hour12': !0x1 }); _0x327811[_0x30c5ae(0x12f)] = _0x30c5ae(0x18d)[_0x30c5ae(0xf5)](_0x4e7afc, _0x30c5ae(0x1a1))['concat'](_0x4eaea9, _0x30c5ae(0x170)); } }; _0x188a9e(), setInterval(_0x188a9e, 0x3e8); } function setupChangePasswordModal() { const _0x43b047 = _0x1876fa, _0x50c645 = document[_0x43b047(0xac)]('changePasswordBtn'), _0x1e756e = document[_0x43b047(0xac)](_0x43b047(0x11f)), _0x11a147 = document[_0x43b047(0xac)](_0x43b047(0x11d)); _0x50c645 && _0x1e756e && _0x11a147 && (_0x50c645[_0x43b047(0x1ad)](_0x43b047(0x123), () => { const _0xcf8621 = _0x43b047; _0x11a147[_0xcf8621(0xfd)](); const _0x3d1195 = document[_0xcf8621(0xac)](_0xcf8621(0x1d1)), _0x58dc04 = document[_0xcf8621(0xac)](_0xcf8621(0x75)); _0x3d1195 && (_0x3d1195[_0xcf8621(0x1cd)] = sessionStorage['getItem']('ops_portal_user') || ''), _0x58dc04 && (_0x58dc04[_0xcf8621(0x1cd)] = getCurrentUserDisplayName()), bootstrap['Modal'][_0xcf8621(0x8a)](_0x1e756e)['show'](); }), _0x11a147['addEventListener'](_0x43b047(0x143), async _0x4b740e => { const _0x2cadeb = _0x43b047; _0x4b740e['preventDefault'](); const _0x2bf0e0 = document['getElementById'](_0x2cadeb(0x1e0)), _0x260846 = _0x2bf0e0 ? _0x2bf0e0['innerHTML'] : _0x2cadeb(0x96), _0x316cd1 = document[_0x2cadeb(0xac)]('cpCurrentPassword')?.[_0x2cadeb(0x1cd)] || '', _0x2a6c8d = document[_0x2cadeb(0xac)](_0x2cadeb(0x13c))?.[_0x2cadeb(0x1cd)] || ''; if (_0x2a6c8d === (document[_0x2cadeb(0xac)]('cpConfirmPassword')?.[_0x2cadeb(0x1cd)] || '')) { _0x2bf0e0 && (_0x2bf0e0[_0x2cadeb(0x1bc)] = !0x0, _0x2bf0e0[_0x2cadeb(0x12f)] = _0x2cadeb(0x91)); try { const _0x422bde = await fetch(_0x2cadeb(0xe0), { 'method': _0x2cadeb(0x10e), 'headers': { 'Content-Type': _0x2cadeb(0x1b1), 'Authorization': _0x2cadeb(0x17c) + (sessionStorage['getItem']('ops_portal_token') || '') }, 'body': JSON['stringify']({ 'action': _0x2cadeb(0x185), 'currentPassword': _0x316cd1, 'newPassword': _0x2a6c8d }) }), _0x1eac0a = await _0x422bde[_0x2cadeb(0x1a9)](); if (!_0x422bde['ok']) throw new Error(_0x1eac0a[_0x2cadeb(0x171)] || _0x2cadeb(0xd6)); showToast(_0x1eac0a['message'] || _0x2cadeb(0x16b), _0x2cadeb(0x17f)), bootstrap['Modal'][_0x2cadeb(0x8a)](_0x1e756e)[_0x2cadeb(0x1b8)](), _0x11a147[_0x2cadeb(0xfd)](); } catch (_0x2c7089) { showToast(_0x2c7089[_0x2cadeb(0xad)], _0x2cadeb(0x171)); } finally { _0x2bf0e0 && (_0x2bf0e0[_0x2cadeb(0x1bc)] = !0x1, _0x2bf0e0[_0x2cadeb(0x12f)] = _0x260846); } } else showToast('New\x20password\x20and\x20confirmation\x20do\x20not\x20match.', 'warning'); })); } function showToast(_0x2478d0, _0x2895b5 = _0x1876fa(0x1c1), _0x3a6986 = 0xdac) { const _0x1731e3 = _0x1876fa; let _0x11a068 = document[_0x1731e3(0xac)](_0x1731e3(0xc4)); _0x11a068 || (_0x11a068 = document[_0x1731e3(0x12d)](_0x1731e3(0x1aa)), _0x11a068['id'] = _0x1731e3(0xc4), _0x11a068[_0x1731e3(0x174)] = _0x1731e3(0xc6), _0x11a068['setAttribute'](_0x1731e3(0x1b7), 'polite'), _0x11a068[_0x1731e3(0xb5)](_0x1731e3(0x1da), _0x1731e3(0x97)), document[_0x1731e3(0xbc)][_0x1731e3(0x128)](_0x11a068)); const _0x1430f8 = document['createElement'](_0x1731e3(0x1aa)); _0x1430f8['className'] = 'toast-notification\x20toast-'['concat'](_0x2895b5); let _0x47902e = 'bi-info-circle-fill'; 'success' === _0x2895b5 ? _0x47902e = _0x1731e3(0xed) : 'error' === _0x2895b5 ? _0x47902e = 'bi-exclamation-triangle-fill' : _0x1731e3(0x188) === _0x2895b5 && (_0x47902e = _0x1731e3(0x197)), _0x1430f8[_0x1731e3(0x12f)] = '<i\x20class=\x22bi\x20'[_0x1731e3(0xf5)](_0x47902e, '\x20me-2\x22></i><span>')['concat'](escapeHtml(_0x2478d0), '</span>'), _0x11a068[_0x1731e3(0x128)](_0x1430f8), setTimeout(() => { const _0x240b58 = _0x1731e3; _0x1430f8[_0x240b58(0x149)]['opacity'] = '0', _0x1430f8[_0x240b58(0x149)][_0x240b58(0x1a7)] = _0x240b58(0x136), _0x1430f8[_0x240b58(0x149)][_0x240b58(0x1de)] = 'all\x200.3s\x20ease', setTimeout(() => _0x1430f8['remove'](), 0x12c); }, _0x3a6986); } function initTheme() { const _0x64613b = _0x1876fa; applyTheme(localStorage[_0x64613b(0x1d7)](_0x64613b(0x140)) || _0x64613b(0x142)); const _0x2bf3ba = document['getElementById'](_0x64613b(0x1d9)); _0x2bf3ba && _0x2bf3ba['addEventListener']('click', () => { const _0x1c303c = _0x64613b; applyTheme(_0x1c303c(0x1c2) === (document[_0x1c303c(0x9c)][_0x1c303c(0x1b0)](_0x1c303c(0x11a)) || _0x1c303c(0x142)) ? _0x1c303c(0x142) : _0x1c303c(0x1c2)); }); } function applyTheme(_0x3ff8fd) { const _0x4b8686 = _0x1876fa; document[_0x4b8686(0x9c)][_0x4b8686(0xb5)](_0x4b8686(0x11a), _0x3ff8fd), document[_0x4b8686(0x9c)][_0x4b8686(0xb5)](_0x4b8686(0x181), _0x3ff8fd), localStorage[_0x4b8686(0x150)](_0x4b8686(0x140), _0x3ff8fd); const _0x5067ab = document['getElementById'](_0x4b8686(0xf3)); (_0x5067ab && (_0x5067ab[_0x4b8686(0x174)] = _0x4b8686(0x1c2) === _0x3ff8fd ? _0x4b8686(0x13e) : _0x4b8686(0x1dc)), document['getElementById']('statusPieChart')) && drawStatusPieChart(_0x4b8686(0xe9) !== currentFilter || searchQuery || _0x4b8686(0xe9) !== selectedPerson ? filteredRecords : allRecords); } function saveToCache(_0x18ad1f) { const _0x3f6766 = _0x1876fa; try { const _0x4df493 = { 'data': _0x18ad1f, 'timestamp': Date[_0x3f6766(0x8c)]() }; sessionStorage['setItem'](CACHE_KEY, JSON[_0x3f6766(0x182)](_0x4df493)); } catch (_0x354814) { console[_0x3f6766(0x11e)](_0x3f6766(0xc5), _0x354814); } } function getFromCache() { const _0x114b83 = _0x1876fa; try { const _0x971a73 = sessionStorage['getItem'](CACHE_KEY); if (!_0x971a73) return null; const _0x1b6322 = JSON[_0x114b83(0x1b3)](_0x971a73); return Date['now']() - _0x1b6322[_0x114b83(0xff)] > 0xea60 ? null : _0x1b6322[_0x114b83(0x113)]; } catch (_0x4c822c) { return null; } } function clearCache() { const _0x50ddb9 = _0x1876fa; sessionStorage[_0x50ddb9(0x18c)](CACHE_KEY); } async function fetchWithRetry(_0x177380, _0x36cb1f = {}, _0x3912a2 = 0x3, _0x4a21be = 0x1f4) { const _0x308570 = _0x1876fa, _0x26ab5e = sessionStorage['getItem'](_0x308570(0x92)) || '', _0x85a875 = { ..._0x36cb1f['headers'] || {}, 'Authorization': _0x308570(0x17c) + _0x26ab5e }, _0x338124 = { ..._0x36cb1f, 'headers': _0x85a875 }; for (let _0x1b4076 = 0x1; _0x1b4076 <= _0x3912a2; _0x1b4076++)try { const _0x573160 = await fetch(_0x177380, _0x338124); if (0x191 === _0x573160[_0x308570(0x9f)]) return sessionStorage['removeItem'](_0x308570(0x92)), sessionStorage[_0x308570(0x18c)](_0x308570(0x144)), sessionStorage[_0x308570(0x18c)](_0x308570(0x102)), sessionStorage[_0x308570(0x18c)](_0x308570(0x125)), sessionStorage['removeItem'](CACHE_KEY), window[_0x308570(0xce)][_0x308570(0x148)](_0x308570(0xdf)), null; if (!_0x573160['ok']) throw new Error('HTTP\x20'[_0x308570(0xf5)](_0x573160['status'])); return await _0x573160[_0x308570(0x1a9)](); } catch (_0x2eac2d) { if (_0x1b4076 === _0x3912a2) throw _0x2eac2d; await new Promise(_0x4c9701 => setTimeout(_0x4c9701, _0x4a21be * _0x1b4076)); } } async function loadFromCacheOrFetch() { const _0x17e65a = _0x1876fa, _0x2ac354 = document[_0x17e65a(0xac)](_0x17e65a(0x93)), _0x252b9a = getFromCache(); _0x252b9a && Array['isArray'](_0x252b9a) && _0x252b9a[_0x17e65a(0xb4)] >= 0x0 ? (allRecords = [..._0x252b9a], renderPersonBadges(), updateStats(), applyFiltersAndRender(), fetchAndRenderRecords(!0x0)) : (_0x2ac354 && (_0x2ac354[_0x17e65a(0x12f)] = _0x17e65a(0x110)), fetchAndRenderRecords(!0x1)); } async function fetchAndRenderRecords(_0x35b6d0 = !0x1) { const _0x51715d = _0x1876fa; try { const _0x5a0f2d = await fetchWithRetry(_0x51715d(0x1ab), {}, 0x3, 0x1f4); if (!_0x5a0f2d) return; if (saveToCache(_0x5a0f2d), _0x35b6d0 && _0x5a0f2d['length'] === allRecords[_0x51715d(0xb4)]) { let _0x3a0895 = !0x0; const _0x497b09 = [0x0, Math[_0x51715d(0xbd)](_0x5a0f2d['length'] / 0x2), _0x5a0f2d['length'] - 0x1]; for (const _0x1d1af7 of _0x497b09) if (_0x1d1af7 >= 0x0 && _0x1d1af7 < _0x5a0f2d[_0x51715d(0xb4)] && JSON[_0x51715d(0x182)](_0x5a0f2d[_0x1d1af7]) !== JSON[_0x51715d(0x182)](allRecords[_0x1d1af7])) { _0x3a0895 = !0x1; break; } if (_0x3a0895) return; } allRecords = [..._0x5a0f2d], renderPersonBadges(), updateStats(), applyFiltersAndRender(); } catch (_0x578b1d) { if (console[_0x51715d(0x171)](_0x51715d(0xaa), _0x578b1d), !_0x35b6d0 || 0x0 === allRecords[_0x51715d(0xb4)]) { const _0x5bb2c3 = document[_0x51715d(0xac)]('tableBody'); _0x5bb2c3 && (_0x5bb2c3[_0x51715d(0x12f)] = _0x51715d(0x15f)); } } } function updateStats(_0x326ab1 = !0x1) { const _0x5c5375 = _0x1876fa, _0x2a27b1 = _0x326ab1 || (_0x5c5375(0xe9) !== currentFilter || searchQuery || 'all' !== selectedPerson) ? filteredRecords : allRecords, _0x26831b = { 'Completed': 0x0, 'In\x20Progress': 0x0, 'Pending': 0x0 }; _0x2a27b1[_0x5c5375(0x1a8)](_0x20efe6 => { const _0x365ad7 = _0x5c5375; _0x20efe6[_0x365ad7(0xf0)] in _0x26831b && _0x26831b[_0x20efe6[_0x365ad7(0xf0)]]++; }); const _0x198a66 = document[_0x5c5375(0xac)](_0x5c5375(0xcd)), _0x544307 = document[_0x5c5375(0xac)](_0x5c5375(0x115)), _0x179cd4 = document[_0x5c5375(0xac)]('inProgressCount'), _0x43717b = document[_0x5c5375(0xac)](_0x5c5375(0x9d)); _0x198a66 && (_0x198a66[_0x5c5375(0x1b6)] = _0x2a27b1['length']), _0x544307 && (_0x544307[_0x5c5375(0x1b6)] = _0x26831b[_0x5c5375(0x116)]), _0x179cd4 && (_0x179cd4['innerText'] = _0x26831b[_0x5c5375(0x157)]), _0x43717b && (_0x43717b[_0x5c5375(0x1b6)] = _0x26831b['Pending']); const _0x4609b6 = document[_0x5c5375(0xac)](_0x5c5375(0x173)); _0x4609b6 && (_0x4609b6[_0x5c5375(0x1b6)] = 'all' !== selectedPerson ? ''[_0x5c5375(0xf5)](selectedPerson, _0x5c5375(0x7c)) : 'all' !== currentFilter || searchQuery ? _0x5c5375(0xe7) : 'All\x20Requests'), drawStatusPieChart(_0x2a27b1); } function getMembersList() { const _0x28bee8 = _0x1876fa, _0x153d71 = new Set(EXCLUDED_MEMBERS[_0x28bee8(0x99)](_0x41b308 => _0x41b308['toLowerCase']())), _0x37296a = new Set(DEFAULT_MEMBERS); return allRecords[_0x28bee8(0x1a8)](_0x5270ba => { const _0x2f85b1 = _0x28bee8, _0x34f201 = (_0x5270ba['Action\x20Taken\x20By'] || '')[_0x2f85b1(0x14b)](); _0x34f201 && 'Unknown' !== _0x34f201 && '-' !== _0x34f201 && _0x2f85b1(0x16a) !== _0x34f201 && !_0x153d71[_0x2f85b1(0xe3)](_0x34f201[_0x2f85b1(0x1d4)]()) && _0x37296a['add'](_0x34f201); }), Array[_0x28bee8(0x114)](_0x37296a)['filter'](_0x4b1ab1 => !_0x153d71['has'](_0x4b1ab1[_0x28bee8(0x1d4)]()))[_0x28bee8(0x1af)]((_0x35a01b, _0xc49bf2) => _0x35a01b[_0x28bee8(0x78)](_0xc49bf2)); } function getThemeIndex(_0x475f8c, _0x523a38) { const _0x3dcb6a = _0x1876fa; if (_0x3dcb6a(0x1bb) == typeof _0x523a38 && _0x523a38 >= 0x0) return _0x523a38 % 0xc; const _0x43d90 = getMembersList()[_0x3dcb6a(0x1c9)](_0x16e4f7 => _0x16e4f7[_0x3dcb6a(0x1d4)]() === (_0x475f8c || '')[_0x3dcb6a(0x1d4)]()); if (_0x43d90 >= 0x0) return _0x43d90 % 0xc; let _0x12a99f = 0x0; for (let _0x8ede56 = 0x0; _0x8ede56 < (_0x475f8c || '')[_0x3dcb6a(0xb4)]; _0x8ede56++)_0x12a99f = _0x475f8c['charCodeAt'](_0x8ede56) + ((_0x12a99f << 0x5) - _0x12a99f); return Math[_0x3dcb6a(0x172)](_0x12a99f) % 0xc; } function renderPersonBadges() { const _0x145465 = _0x1876fa, _0xf4c4e0 = document[_0x145465(0xac)](_0x145465(0x9a)); if (!_0xf4c4e0) return; const _0x15919f = getMembersList(), _0x200803 = document['getElementById'](_0x145465(0x194)); _0x200803 && (_0x200803[_0x145465(0x1b6)] = ''['concat'](_0x15919f[_0x145465(0xb4)], '\x20Members')); const _0x290a7a = {}; _0x15919f[_0x145465(0x1a8)](_0x204fd2 => { _0x290a7a[_0x204fd2] = 0x0; }), allRecords[_0x145465(0x1a8)](_0x1e4e7e => { const _0x487923 = _0x145465, _0x167e24 = (_0x1e4e7e[_0x487923(0x1db)] || '')['trim'](); _0x167e24 in _0x290a7a ? _0x290a7a[_0x167e24]++ : _0x167e24 && _0x487923(0xa9) !== _0x167e24 && '-' !== _0x167e24 && 'N/A' !== _0x167e24 && (_0x290a7a[_0x167e24] = (_0x290a7a[_0x167e24] || 0x0) + 0x1); }), allRecords['length']; const _0x2de5b1 = document[_0x145465(0x100)](), _0x207cc3 = document[_0x145465(0x12d)]('div'), _0x4735e5 = _0x145465(0xe9) === selectedPerson; _0x207cc3[_0x145465(0x174)] = _0x145465(0xb2) + (_0x4735e5 ? _0x145465(0x13a) : ''), _0x207cc3[_0x145465(0xb5)]('data-person', _0x145465(0xe9)), _0x207cc3[_0x145465(0xb5)](_0x145465(0x87), _0x145465(0x1ae)), _0x207cc3[_0x145465(0xb5)]('tabindex', '0'), _0x207cc3[_0x145465(0xb5)](_0x145465(0xf2), _0x145465(0x95)[_0x145465(0xf5)](allRecords[_0x145465(0xb4)], _0x145465(0x1d0))), _0x207cc3['innerHTML'] = _0x145465(0x18f)[_0x145465(0xf5)](_0x15919f[_0x145465(0xb4)], _0x145465(0xfb))[_0x145465(0xf5)](allRecords[_0x145465(0xb4)], _0x145465(0x8d)), _0x2de5b1['appendChild'](_0x207cc3), _0x15919f[_0x145465(0x1a8)]((_0x3f6a92, _0x4093ff) => { const _0x3ba570 = _0x145465, _0x4c1312 = _0x290a7a[_0x3f6a92] || 0x0, _0x2fea4b = escapeHtml(_0x3f6a92[_0x3ba570(0x13d)]('\x20')[_0x3ba570(0x99)](_0x357a16 => _0x357a16[0x0])['join']('')[_0x3ba570(0xe2)](0x0, 0x2)[_0x3ba570(0xaf)]()), _0x5ed9e6 = selectedPerson[_0x3ba570(0x1d4)]() === _0x3f6a92[_0x3ba570(0x1d4)](), _0x11d940 = !isCurrentUserAdmin() && getCurrentUserDisplayName()[_0x3ba570(0x1d4)]() === _0x3f6a92[_0x3ba570(0x1d4)](), _0x5a20da = getThemeIndex(_0x3f6a92, _0x4093ff), _0x26634e = document['createElement'](_0x3ba570(0x1aa)); _0x26634e[_0x3ba570(0x174)] = 'team-member-card\x20avatar-theme-'[_0x3ba570(0xf5)](_0x5a20da, '\x20')[_0x3ba570(0xf5)](_0x5ed9e6 ? 'active' : ''), _0x26634e[_0x3ba570(0xb5)](_0x3ba570(0x74), _0x3f6a92), _0x26634e[_0x3ba570(0xb5)](_0x3ba570(0x87), _0x3ba570(0x1ae)), _0x26634e[_0x3ba570(0xb5)](_0x3ba570(0x17b), '0'), _0x26634e[_0x3ba570(0xb5)](_0x3ba570(0xf2), _0x5ed9e6 ? ''[_0x3ba570(0xf5)](escapeHtml(_0x3f6a92), '\x20(')[_0x3ba570(0xf5)](_0x4c1312, '\x20total\x20requests\x20-\x20click\x20to\x20show\x20all)') : _0x3ba570(0xbb)[_0x3ba570(0xf5)](escapeHtml(_0x3f6a92))); const _0x4bdac3 = _0x11d940 ? _0x3ba570(0x15c) : ''; _0x26634e['innerHTML'] = '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-card-top\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-avatar\x22>'['concat'](_0x2fea4b, '</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-info\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-name\x22\x20title=\x22')[_0x3ba570(0xf5)](escapeHtml(_0x3f6a92), '\x22>')[_0x3ba570(0xf5)](escapeHtml(_0x3f6a92))['concat'](_0x4bdac3, _0x3ba570(0xcc))[_0x3ba570(0xf5)](_0x4c1312, _0x3ba570(0xbf))[_0x3ba570(0xf5)](0x1 === _0x4c1312 ? 'req' : _0x3ba570(0x103), _0x3ba570(0x179))[_0x3ba570(0xf5)](_0x4c1312, '\x20')[_0x3ba570(0xf5)](0x1 === _0x4c1312 ? _0x3ba570(0x154) : _0x3ba570(0xef), _0x3ba570(0xf9)), _0x2de5b1[_0x3ba570(0x128)](_0x26634e); }), _0xf4c4e0[_0x145465(0x12f)] = '', _0xf4c4e0[_0x145465(0x128)](_0x2de5b1), updatePersonChipsActiveState(); } function updatePersonChipsActiveState() { const _0xc5a05e = _0x1876fa, _0x286222 = document[_0xc5a05e(0xac)]('personBadgesContainer'); _0x286222 && _0x286222['querySelectorAll'](_0xc5a05e(0x1e3))[_0xc5a05e(0x1a8)](_0x485daa => { const _0x8e7c58 = _0xc5a05e, _0x26882b = _0x485daa[_0x8e7c58(0x1b0)](_0x8e7c58(0x74)); if ('all' === _0x26882b) _0x485daa['classList'][_0x8e7c58(0xc0)]('active', _0x8e7c58(0xe9) === selectedPerson); else { const _0x4a9fe4 = selectedPerson[_0x8e7c58(0x1d4)]() === _0x26882b['toLowerCase'](); _0x485daa[_0x8e7c58(0x14d)]['toggle']('active', _0x4a9fe4); const _0x3d9e5 = _0x485daa['querySelector']('.team-count'), _0x15ae5f = _0x3d9e5 ? _0x3d9e5[_0x8e7c58(0x1b6)] : ''; _0x485daa['setAttribute'](_0x8e7c58(0xf2), _0x4a9fe4 ? ''[_0x8e7c58(0xf5)](_0x26882b, '\x20(')[_0x8e7c58(0xf5)](_0x15ae5f, '\x20requests\x20-\x20click\x20to\x20show\x20all)') : _0x8e7c58(0xbb)[_0x8e7c58(0xf5)](_0x26882b)); } }); const _0x4e0b6 = document['getElementById'](_0xc5a05e(0xde)), _0x333f89 = document[_0xc5a05e(0xac)](_0xc5a05e(0xcf)), _0x1d95ca = document[_0xc5a05e(0xac)](_0xc5a05e(0x1c5)), _0x14bf9d = document['getElementById'](_0xc5a05e(0x146)); 'all' !== selectedPerson ? (_0x4e0b6 && _0x4e0b6[_0xc5a05e(0x14d)][_0xc5a05e(0x1d8)](_0xc5a05e(0x11c)), _0x333f89 && _0x333f89[_0xc5a05e(0x14d)]['remove'](_0xc5a05e(0x11c)), _0x1d95ca && (_0x1d95ca[_0xc5a05e(0x1b6)] = selectedPerson), _0x14bf9d && (_0x14bf9d[_0xc5a05e(0x1b6)] = ''['concat'](filteredRecords[_0xc5a05e(0xb4)], _0xc5a05e(0x161)))) : (_0x4e0b6 && _0x4e0b6[_0xc5a05e(0x14d)][_0xc5a05e(0xf1)]('d-none'), _0x333f89 && _0x333f89[_0xc5a05e(0x14d)]['add'](_0xc5a05e(0x11c))); } function selectPersonFilter(_0x2fc6f7) { const _0x5dc463 = _0x1876fa; selectedPerson = _0x2fc6f7 && _0x5dc463(0xe9) !== _0x2fc6f7 && selectedPerson['toLowerCase']() !== _0x2fc6f7[_0x5dc463(0x1d4)]() ? _0x2fc6f7 : _0x5dc463(0xe9), currentPage = 0x1, applyFiltersAndRender(); } function setupPersonFilterListeners() { const _0x2425a2 = _0x1876fa, _0x68303f = document[_0x2425a2(0xac)](_0x2425a2(0x9a)); _0x68303f && (_0x68303f[_0x2425a2(0x1ad)](_0x2425a2(0x123), _0x6898ee => { const _0x5426f0 = _0x2425a2, _0x2a95bf = _0x6898ee[_0x5426f0(0x15e)][_0x5426f0(0x1b9)](_0x5426f0(0x1e3)); _0x2a95bf && selectPersonFilter(_0x2a95bf[_0x5426f0(0x1b0)](_0x5426f0(0x74))); }), _0x68303f[_0x2425a2(0x1ad)]('keydown', _0x200120 => { const _0x1bc486 = _0x2425a2; if (_0x1bc486(0xd3) === _0x200120['key'] || '\x20' === _0x200120['key']) { const _0x26961a = _0x200120[_0x1bc486(0x15e)][_0x1bc486(0x1b9)](_0x1bc486(0x1e3)); _0x26961a && (_0x200120[_0x1bc486(0x1b4)](), selectPersonFilter(_0x26961a['getAttribute']('data-person'))); } })); const _0x32d358 = document[_0x2425a2(0xac)](_0x2425a2(0xde)); _0x32d358 && _0x32d358[_0x2425a2(0x1ad)](_0x2425a2(0x123), () => { const _0x45a123 = _0x2425a2; selectPersonFilter(_0x45a123(0xe9)); }); const _0x232f79 = document[_0x2425a2(0xac)]('dismissPersonFilterBtn'); _0x232f79 && _0x232f79[_0x2425a2(0x1ad)](_0x2425a2(0x123), () => { selectPersonFilter('all'); }); const _0x15c5a7 = document['getElementById'](_0x2425a2(0xec)); _0x15c5a7 && _0x15c5a7[_0x2425a2(0x1ad)]('click', () => { const _0x54d0ca = _0x2425a2; clearCache(); const _0x556299 = _0x15c5a7[_0x54d0ca(0xf8)]('i'); _0x556299 && _0x556299[_0x54d0ca(0x14d)][_0x54d0ca(0xf1)](_0x54d0ca(0x1d5)), fetchAndRenderRecords(!0x1)[_0x54d0ca(0xc7)](() => { const _0x413713 = _0x54d0ca; _0x556299 && _0x556299[_0x413713(0x14d)][_0x413713(0x1d8)](_0x413713(0x1d5)), showToast('Records\x20refreshed\x20from\x20database!', 'success'); }); }); } function _0x6d09(_0x4cba70, _0x47e1b4) { _0x4cba70 = _0x4cba70 - 0x72; const _0x393a67 = _0x393a(); let _0x6d09ea = _0x393a67[_0x4cba70]; return _0x6d09ea; } function drawStatusPieChart(_0x4d8926) { const _0x36665b = _0x1876fa, _0x4d67c2 = document[_0x36665b(0xac)](_0x36665b(0x17a)); if (!_0x4d67c2) return; const _0x15e0d7 = _0x4d67c2['getContext']('2d'); if (!_0x15e0d7) return; const _0x320ad9 = _0x4d8926 || allRecords, _0x1d1310 = window[_0x36665b(0x166)] || 0x1, _0x357973 = 0x82; _0x4d67c2['width'] === _0x357973 * _0x1d1310 && _0x4d67c2[_0x36665b(0x118)] === _0x357973 * _0x1d1310 || (_0x4d67c2[_0x36665b(0x190)] = _0x357973 * _0x1d1310, _0x4d67c2['height'] = _0x357973 * _0x1d1310, _0x4d67c2['style'][_0x36665b(0x190)] = _0x357973 + 'px', _0x4d67c2[_0x36665b(0x149)][_0x36665b(0x118)] = _0x357973 + 'px'), _0x15e0d7['save'](), _0x15e0d7[_0x36665b(0x19c)](_0x1d1310, _0x1d1310), _0x15e0d7['clearRect'](0x0, 0x0, _0x357973, _0x357973); const _0x2e2fa4 = { 'Completed': 0x0, 'In\x20Progress': 0x0, 'Pending': 0x0 }; _0x320ad9[_0x36665b(0x1a8)](_0x6d318f => { const _0x138ea9 = _0x36665b; _0x6d318f[_0x138ea9(0xf0)] in _0x2e2fa4 && _0x2e2fa4[_0x6d318f[_0x138ea9(0xf0)]]++; }); const _0x10739b = _0x320ad9['length'], _0x42c46e = _0x36665b(0x1c2) === document[_0x36665b(0x9c)][_0x36665b(0x1b0)](_0x36665b(0x11a)), _0x51f5e8 = 0x41, _0x553c58 = 0x41; if (0x0 === _0x10739b) return _0x15e0d7[_0x36665b(0x135)](), _0x15e0d7[_0x36665b(0x19d)](_0x51f5e8, _0x553c58, 0x2e, 0x0, 0x2 * Math['PI']), _0x15e0d7['strokeStyle'] = _0x42c46e ? _0x36665b(0x94) : _0x36665b(0xee), _0x15e0d7[_0x36665b(0xab)] = 0x10, _0x15e0d7[_0x36665b(0xd7)](), _0x15e0d7[_0x36665b(0x19f)] = _0x42c46e ? _0x36665b(0xa6) : '#adb5bd', _0x15e0d7[_0x36665b(0xdd)] = '600\x2011px\x20Inter,\x20system-ui,\x20sans-serif', _0x15e0d7[_0x36665b(0x19e)] = _0x36665b(0x164), _0x15e0d7[_0x36665b(0x1e2)] = _0x36665b(0x160), _0x15e0d7[_0x36665b(0xb8)](_0x36665b(0x10f), _0x51f5e8, _0x553c58), void _0x15e0d7[_0x36665b(0x186)](); const _0x17bf4a = [{ 'label': 'Completed', 'count': _0x2e2fa4['Completed'], 'color': _0x42c46e ? '#20c997' : _0x36665b(0x1df) }, { 'label': _0x36665b(0x157), 'count': _0x2e2fa4[_0x36665b(0x157)], 'color': _0x42c46e ? '#38bdf8' : _0x36665b(0x8e) }, { 'label': 'Pending', 'count': _0x2e2fa4[_0x36665b(0x127)], 'color': _0x42c46e ? _0x36665b(0x1c8) : _0x36665b(0x1e1) }]; let _0x284ed6 = -Math['PI'] / 0x2; _0x17bf4a[_0x36665b(0x1a8)](_0x5521c1 => { const _0x2b276e = _0x36665b; if (_0x5521c1['count'] <= 0x0) return; const _0x356110 = _0x5521c1[_0x2b276e(0xd8)] / _0x10739b * 0x2 * Math['PI'], _0x36bf6f = _0x284ed6 + _0x356110; _0x15e0d7[_0x2b276e(0x135)](), _0x15e0d7[_0x2b276e(0x19d)](_0x51f5e8, _0x553c58, 0x36, _0x284ed6, _0x36bf6f), _0x15e0d7[_0x2b276e(0x19d)](_0x51f5e8, _0x553c58, 0x26, _0x36bf6f, _0x284ed6, !0x0), _0x15e0d7['closePath'](), _0x15e0d7[_0x2b276e(0x19f)] = _0x5521c1[_0x2b276e(0x1d3)], _0x15e0d7['fill'](), _0x15e0d7[_0x2b276e(0xab)] = 1.5, _0x15e0d7[_0x2b276e(0xdb)] = _0x42c46e ? _0x2b276e(0xa8) : _0x2b276e(0x193), _0x15e0d7['stroke'](), _0x284ed6 = _0x36bf6f; }), _0x15e0d7[_0x36665b(0x19e)] = _0x36665b(0x164), _0x15e0d7['textBaseline'] = _0x36665b(0x160), _0x15e0d7[_0x36665b(0x19f)] = _0x42c46e ? _0x36665b(0x176) : _0x36665b(0xa8), _0x15e0d7[_0x36665b(0xdd)] = _0x36665b(0xda), _0x15e0d7[_0x36665b(0xb8)](_0x10739b[_0x36665b(0xe1)](), _0x51f5e8, 0x3b), _0x15e0d7['fillStyle'] = _0x42c46e ? _0x36665b(0xa6) : _0x36665b(0x15d), _0x15e0d7[_0x36665b(0xdd)] = _0x36665b(0xeb), _0x15e0d7[_0x36665b(0xb8)]('TOTAL', _0x51f5e8, 0x4c), _0x15e0d7[_0x36665b(0x186)](); } function applyFiltersAndRender() { const _0x5289a0 = _0x1876fa; let _0x15c8b5 = [...allRecords]; if (_0x5289a0(0xe9) !== currentFilter && (_0x15c8b5 = _0x15c8b5[_0x5289a0(0x13f)](_0x8bae1 => _0x8bae1[_0x5289a0(0xf0)] === currentFilter)), 'all' !== selectedPerson) { const _0x7bc800 = selectedPerson['trim']()[_0x5289a0(0x1d4)](); _0x15c8b5 = _0x15c8b5[_0x5289a0(0x13f)](_0x2bbf31 => (_0x2bbf31[_0x5289a0(0x1db)] || '')['trim']()[_0x5289a0(0x1d4)]() === _0x7bc800); } if (searchQuery) { const _0xa1ed12 = searchQuery['toLowerCase'](); _0x15c8b5 = _0x15c8b5['filter'](_0xa19d3e => Object[_0x5289a0(0x9b)](_0xa19d3e)[_0x5289a0(0xa4)]('\x20')[_0x5289a0(0x1d4)]()['includes'](_0xa1ed12)); } filteredRecords = _0x15c8b5; const _0x22b0c0 = Math[_0x5289a0(0x72)](filteredRecords['length'] / 0xa) || 0x1; currentPage > _0x22b0c0 && (currentPage = 0x1), (updateStats(!!(_0x5289a0(0xe9) !== currentFilter || searchQuery || _0x5289a0(0xe9) !== selectedPerson)), updatePersonChipsActiveState(), renderTable(), renderPagination()); } function escapeHtml(_0x484e08) { const _0x59e9b6 = _0x1876fa; return null == _0x484e08 ? '' : String(_0x484e08)[_0x59e9b6(0x148)](/&/g, _0x59e9b6(0x1c4))['replace'](/</g, _0x59e9b6(0xba))[_0x59e9b6(0x148)](/>/g, '&gt;')['replace'](/"/g, _0x59e9b6(0x192))[_0x59e9b6(0x148)](/'/g, _0x59e9b6(0x12e)); } function renderTable() { const _0x46de4e = _0x1876fa, _0x541295 = document[_0x46de4e(0xac)]('tableBody'); if (!_0x541295) return; if (_0x541295[_0x46de4e(0x12f)] = '', 0x0 === filteredRecords['length']) return void (_0x541295[_0x46de4e(0x12f)] = _0x46de4e(0xc9)); const _0x4487bf = 0xa * (currentPage - 0x1), _0x5b8b02 = _0x4487bf + 0xa, _0x57a956 = filteredRecords[_0x46de4e(0xa7)](_0x4487bf, _0x5b8b02), _0x2e3f08 = document[_0x46de4e(0x100)](); _0x57a956[_0x46de4e(0x1a8)]((_0x3a1c5d, _0x49e348) => { const _0x535ce4 = _0x46de4e; let _0xaca9fb = _0x3a1c5d[_0x535ce4(0x13b)] || 'N/A'; if (_0xaca9fb && _0xaca9fb[_0x535ce4(0x131)]('-')) { const _0x480782 = new Date(_0xaca9fb); isNaN(_0x480782['getTime']()) || (_0xaca9fb = _0x480782[_0x535ce4(0x191)](_0x535ce4(0x17d), { 'day': _0x535ce4(0xe5), 'month': _0x535ce4(0x147), 'year': 'numeric' })); } const _0x51a4f9 = _0x3a1c5d[_0x535ce4(0x1db)] || _0x535ce4(0xa9), _0xbee270 = escapeHtml(_0x51a4f9), _0x4492a5 = escapeHtml(_0x51a4f9[_0x535ce4(0x13d)]('\x20')[_0x535ce4(0x99)](_0x6ece62 => _0x6ece62[0x0])[_0x535ce4(0xa4)]('')[_0x535ce4(0xe2)](0x0, 0x2)[_0x535ce4(0xaf)]()), _0x4d441c = _0x3a1c5d[_0x535ce4(0xf6)] || _0x535ce4(0x16a), _0x373557 = escapeHtml(_0x4d441c), _0x204e0f = escapeHtml(_0x4d441c[_0x535ce4(0xb4)] > 0x1e ? _0x4d441c[_0x535ce4(0xe2)](0x0, 0x1e) + _0x535ce4(0x1a3) : _0x4d441c), _0x36ed62 = _0x3a1c5d[_0x535ce4(0x184)] || '', _0x11210d = escapeHtml(_0x36ed62 || 'N/A'), _0x361fee = _0x3a1c5d[_0x535ce4(0x14a)] || '-', _0x250183 = escapeHtml('-' === _0x361fee || isNaN(_0x361fee) || '' === String(_0x361fee)['trim']() ? String(_0x361fee) : Number(_0x361fee)['toLocaleString']()), _0x4ac228 = _0x3a1c5d[_0x535ce4(0xf0)] || _0x535ce4(0x127); let _0xbb772e = ''; _0xbb772e = 'Completed' === _0x4ac228 ? '<span\x20class=\x22badge\x20bg-success-subtle\x20text-success\x20border\x20border-success\x20px-2\x20py-1\x22>Completed</span>' : _0x535ce4(0x157) === _0x4ac228 ? _0x535ce4(0x19b) : _0x535ce4(0xd1); const _0x348b71 = canEditRecord(_0x3a1c5d), _0x382cc4 = _0x36ed62 ? _0x348b71 ? '<a\x20href=\x22/index?edit='['concat'](encodeURIComponent(_0x36ed62), _0x535ce4(0x14e)) : _0x535ce4(0xa0)[_0x535ce4(0xf5)](encodeURIComponent(_0x36ed62), '&readonly=true\x22\x20class=\x22text-secondary\x20fw-semibold\x20text-decoration-none\x20action-btn\x22><i\x20class=\x22bi\x20bi-eye\x20me-1\x22></i>View</a>') : _0x535ce4(0x1a0), _0x254b6c = escapeHtml(_0x3a1c5d[_0x535ce4(0x159)] || _0x535ce4(0x16a)), _0x296598 = escapeHtml(_0x3a1c5d['Letter\x20/\x20Email\x20Reference'] || '-'), _0xa43143 = escapeHtml(_0x3a1c5d[_0x535ce4(0x1b5)] || '-'), _0x332715 = document[_0x535ce4(0x12d)]('tr'); _0x332715['className'] = 'animate-row', _0x332715[_0x535ce4(0x149)][_0x535ce4(0x129)] = ''['concat'](Math[_0x535ce4(0xfa)](0.05 * _0x49e348, 0.4), 's'), _0x332715[_0x535ce4(0x12f)] = _0x535ce4(0x137)['concat'](_0x36ed62 ? _0x535ce4(0x1cb) : _0x535ce4(0x1b2), '\x20fw-semibold\x22>')['concat'](_0x11210d, _0x535ce4(0xd9))[_0x535ce4(0xf5)](_0x254b6c, '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td>')[_0x535ce4(0xf5)](_0xaca9fb, _0x535ce4(0x76))[_0x535ce4(0xf5)](_0x296598, _0x535ce4(0xbe))[_0x535ce4(0xf5)](_0x51a4f9, _0x535ce4(0x162))[_0x535ce4(0xf5)](_0xbee270, _0x535ce4(0xa1))['concat'](getThemeIndex(_0x51a4f9), '\x20me-2\x22>')[_0x535ce4(0xf5)](_0x4492a5, '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22action-by-name\x20fw-medium\x22>')['concat'](_0xbee270, _0x535ce4(0xe4))[_0x535ce4(0xf5)](_0x373557, '\x22>')[_0x535ce4(0xf5)](_0x204e0f, '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-muted\x22>')[_0x535ce4(0xf5)](_0x250183, _0x535ce4(0x76))[_0x535ce4(0xf5)](_0xa43143, _0x535ce4(0x177))[_0x535ce4(0xf5)](_0xbb772e, _0x535ce4(0x18e))[_0x535ce4(0xf5)](_0x382cc4, _0x535ce4(0x199)), _0x2e3f08['appendChild'](_0x332715); }), _0x541295[_0x46de4e(0x128)](_0x2e3f08); } function setupTableDelegation() { const _0x1cb7f1 = _0x1876fa, _0x56bed6 = document['getElementById'](_0x1cb7f1(0x93)); _0x56bed6 && _0x56bed6[_0x1cb7f1(0x1ad)](_0x1cb7f1(0x123), _0x37dcdf => { const _0x484734 = _0x1cb7f1; if (_0x37dcdf[_0x484734(0x15e)]['closest']('.retry-fetch-btn')) return _0x37dcdf[_0x484734(0x1b4)](), void loadFromCacheOrFetch(); if (_0x37dcdf[_0x484734(0x15e)][_0x484734(0x1b9)]('.missing-id-btn')) return _0x37dcdf[_0x484734(0x1b4)](), void showToast('Cannot\x20edit:\x20Missing\x20Reference\x20Number.', _0x484734(0x188)); const _0x5a5b27 = _0x37dcdf[_0x484734(0x15e)]['closest']('.action-by-cell'); if (_0x5a5b27) { _0x37dcdf['preventDefault'](); const _0x22235e = _0x5a5b27[_0x484734(0x1b0)]('data-person'); return void (_0x22235e && 'Unknown' !== _0x22235e && _0x484734(0x16a) !== _0x22235e && selectPersonFilter(_0x22235e)); } }); } function setupFilters() { const _0x4018b2 = _0x1876fa, _0x3eefdc = document[_0x4018b2(0xac)](_0x4018b2(0xc2)); _0x3eefdc && _0x3eefdc[_0x4018b2(0x1ad)](_0x4018b2(0x123), _0x4dd812 => { const _0x143e21 = _0x4018b2, _0x3a9935 = _0x4dd812[_0x143e21(0x15e)]['closest']('button'); _0x3a9935 && (_0x3eefdc[_0x143e21(0x8f)](_0x143e21(0x1ae))[_0x143e21(0x1a8)](_0x4e9d5e => { const _0x4ce8ac = _0x143e21; _0x4e9d5e[_0x4ce8ac(0x14d)][_0x4ce8ac(0x1d8)]('active', _0x4ce8ac(0x1a2)); }), _0x3a9935[_0x143e21(0x14d)][_0x143e21(0xf1)](_0x143e21(0x13a), _0x143e21(0x1a2)), currentFilter = _0x3a9935['getAttribute'](_0x143e21(0x10c)) || _0x143e21(0xe9), currentPage = 0x1, applyFiltersAndRender()); }); } function _0x393a() { const _0xc990b5 = ['abs', 'statusScopeBadge', 'className', 'numeric', '#f0f6fc', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td>', '<li\x20class=\x22page-item\x20', '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-click-prompt\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22badge\x20bg-body-secondary\x20text-secondary\x20border\x20border-secondary-subtle\x20rounded-pill\x20px-2\x20py-1\x20small\x20fw-normal\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-eye\x20me-1\x22></i>View\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-card-active-indicator\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-check-circle-fill\x22></i>\x20Showing\x20', 'statusPieChart', 'tabindex', 'Bearer\x20', 'en-GB', 'date', 'success', 'downloadBtn', 'data-theme', 'stringify', 'currentUserDisplay', 'Reference\x20Number/Ticket\x20Number', 'change_password', 'restore', 'Auto-generated\x20on\x20save', 'warning', 'submitBtn', 'edit', 'push', 'removeItem', '<i\x20class=\x22bi\x20bi-clock-fill\x20text-primary\x22></i>\x20<span>', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-end\x20px-4\x22>', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-card-top\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-avatar\x20team-avatar-all\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-people-fill\x22></i>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-info\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-name\x22>All\x20Team\x20Members</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-role\x22>', 'width', 'toLocaleDateString', '&quot;', '#ffffff', 'teamMemberCountBadge', 'User', 'formTitle', 'bi-exclamation-circle-fill', '.logout-btn,\x20#logoutBtn', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20', '6155fZSdVL', '<span\x20class=\x22badge\x20bg-primary-subtle\x20text-primary\x20border\x20border-primary\x20px-2\x20py-1\x22>In\x20Progress</span>', 'scale', 'arc', 'textAlign', 'fillStyle', '<button\x20type=\x22button\x22\x20class=\x22btn\x20btn-link\x20p-0\x20text-muted\x20fw-semibold\x20text-decoration-none\x20missing-id-btn\x22>Edit</button>', '</span>\x20<span\x20class=\x22text-body-tertiary\x22>|</span>\x20<span>', 'fw-semibold', '...', 'some', 'DOMContentLoaded', '.stat-badge[data-filter]', 'transform', 'forEach', 'json', 'div', '/api/cfdb?action=get', 'createObjectURL', 'addEventListener', 'button', 'sort', 'getAttribute', 'application/json', 'text-muted', 'parse', 'preventDefault', 'Result\x20Shared\x20Mode', 'innerText', 'aria-live', 'hide', 'closest', 'href', 'number', 'disabled', '897rzKawM', 'Showing\x200\x20to\x200\x20of\x200\x20requests', '.csv', 'Akash\x20Karmegam', 'info', 'dark', 'Failed\x20to\x20load\x20record.\x20Please\x20try\x20again.', '&amp;', 'activePersonFilterName', 'search', '\x22><a\x20class=\x22page-link\x22\x20href=\x22#\x22\x20data-page=\x22', '#f87171', 'findIndex', '/form', 'text-primary', '\x20to\x20', 'value', 'name', '22slnyTV', '\x20total\x20requests)', 'cpUsername', '1585062CWcWiy', 'color', 'toLowerCase', 'spin-animation', 'Error:\x20', 'getItem', 'remove', 'themeToggle', 'aria-atomic', 'Action\x20Taken\x20By', 'bi\x20bi-moon-fill', 'Letter\x20/\x20Email\x20Reference', 'transition', '#198754', 'cpSaveBtn', '#dc3545', 'textBaseline', '.team-member-card,\x20.person-chip', 'ceil', 'Good\x20Evening', 'data-person', 'cpDisplayName', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-muted\x22>', 'Nivas\x20Saravana', 'localeCompare', 'en-US', '.page-link', 'none', '\x27s\x20Requests', 'input', 'requestForm', '<span\x20class=\x22spinner-border\x20spinner-border-sm\x20me-2\x22></span>\x20Saving...', 'formSubtitle', 'pointer', '7oHpuUD', 'paginationText', '\x20<span\x20class=\x22badge\x20bg-primary-subtle\x20text-primary\x20border\x20border-primary-subtle\x20ms-1\x22>Admin</span>', 'data-page', 'readOnlyBanner', 'role', '/api/cfdb', '<i\x20class=\x22bi\x20bi-sun-fill\x20text-warning\x20me-1\x22></i>\x20', 'getOrCreateInstance', 'text/csv;charset=utf-8;', 'now', '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-count-unit\x22>Total</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-card-active-indicator\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-check-circle-fill\x22></i>\x20Showing\x20All\x20Records\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20', '#0d6efd', 'querySelectorAll', '\x22>Previous</a></li>', '<span\x20class=\x22spinner-border\x20spinner-border-sm\x20me-2\x22></span>Updating...', 'ops_portal_token', 'tableBody', '#30363d', 'Click\x20to\x20view\x20all\x20requests\x20across\x20all\x20members\x20(', 'Update\x20Password', 'true', 'prepend', 'map', 'personBadgesContainer', 'values', 'documentElement', 'pendingCount', 'Praveenraj', 'status', '<a\x20href=\x22/index?edit=', '\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-avatar-mini\x20avatar-theme-', 'View\x20Data\x20Request\x20(Read-Only)', 'Analysis\x20Outcome', 'join', 'toLocaleTimeString', '#8b949e', 'slice', '#212529', 'Unknown', 'Error\x20fetching\x20records:', 'lineWidth', 'getElementById', 'message', '72dAvVgF', 'toUpperCase', 'opacity', 'Download\x20started\x20successfully!', 'team-member-card\x20team-card-all\x20', 'elements', 'length', 'setAttribute', 'opacity\x200.3s\x20ease', 'test', 'fillText', 'Logged\x20In\x20User', '&lt;', 'Click\x20to\x20view\x20count\x20&\x20requests\x20for\x20', 'body', 'floor', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22action-by-cell\x22\x20data-person=\x22', '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-count-unit\x22>', 'toggle', 'display', 'filterGroup', 'undefined', 'toastContainer', 'SessionStorage\x20cache\x20quota\x20exceeded:', 'toast-container', 'finally', 'Asia/Kolkata', '<tr><td\x20colspan=\x2210\x22\x20class=\x22text-center\x20py-4\x20text-muted\x22>No\x20records\x20found\x20matching\x20your\x20criteria.</td></tr>', 'Swathi', 'Update\x20the\x20fields\x20below\x20to\x20modify\x20the\x20request\x20in\x20the\x20registry.', '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-stat-badge\x20team-stat-individual\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-count\x22>', 'totalCount', 'location', 'activePersonFilterBanner', 'another\x20user', '<span\x20class=\x22badge\x20bg-danger-subtle\x20text-danger\x20border\x20border-danger\x20px-2\x20py-1\x22>Pending</span>', 'textContent', 'Enter', 'en-IN', 'Request\x20submitted\x20successfully!\x20Generated\x20ID:\x20', 'Failed\x20to\x20update\x20password.', 'stroke', 'count', '</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22fw-semibold\x22>', 'bold\x2018px\x20Inter,\x20system-ui,\x20sans-serif', 'strokeStyle', 'input[type=\x22hidden\x22][name=\x22Action\x20Taken\x20By\x22]', 'font', 'clearPersonFilterBtn', '/login?timeout=true', '/api/auth', 'toString', 'substring', 'has', '</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</td>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22text-truncate\x22\x20style=\x22max-width:\x20200px;\x22\x20title=\x22', '2-digit', 'paginationControls', 'Filtered', 'placeholder', 'all', 'Timestamp', '600\x209px\x20Inter,\x20system-ui,\x20sans-serif', 'refreshDataBtn', 'bi-check-circle-fill', '#e9ecef', 'Requests', 'Status', 'add', 'title', 'themeIcon', 'getFullYear', 'concat', 'Problem\x20Statement\x20/\x20Objective', 'ops_portal_records_cache', 'querySelector', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20', 'min', '\x20Active\x20Members</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22team-stat-badge\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22team-count\x22\x20id=\x22allPersonsCount\x22>', 'flex', 'reset', 'update', 'timestamp', 'createDocumentFragment', 'Good\x20Afternoon', 'ops_portal_role', 'reqs', 'Error\x20fetching\x20record\x20for\x20edit:', 'hidden', 'visibility', 'find', 'Datasets\x20Used', 'options', 'formLoadingOverlay', 'catch', 'data-filter', 'admin', 'POST', 'No\x20Data', '<tr><td\x20colspan=\x2210\x22\x20class=\x22text-center\x20py-4\x22><div\x20class=\x22spinner-border\x20text-primary\x22\x20role=\x22status\x22></div><br><span\x20class=\x22text-muted\x20small\x20mt-2\x20d-inline-block\x22>Loading\x20records...</span></td></tr>', 'Edit\x20Data\x20Request', '2919310xnhKXH', 'data', 'from', 'completedCount', 'Completed', 'tagName', 'height', 'You\x20have\x20view-only\x20access\x20to\x20this\x20request.', 'data-bs-theme', 'Good\x20Night', 'd-none', 'changePasswordForm', 'warn', 'changePasswordModal', 'button[data-filter=\x22', 'alert\x20alert-warning\x20d-flex\x20align-items-center\x20gap-2\x20mb-4', 'type', 'click', 'user', 'ops_portal_display_name', 'cancelLoadBtn', 'Pending', 'appendChild', 'animationDelay', 'Submit', '</strong>.\x20All\x20fields\x20are\x20locked\x20because\x20only\x20the\x20record\x20owner\x20or\x20an\x20administrator\x20can\x20modify\x20it.</div>', 'istClock', 'createElement', '&#39;', 'innerHTML', 'result', 'includes', 'keys', 'getTime', '</span>', 'beginPath', 'translateY(-10px)', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<td\x20class=\x22px-4\x20', 'Date\x20for\x20Data\x20Dump', 'option', 'active', 'Request\x20Date', 'cpNewPassword', 'split', 'bi\x20bi-sun-fill\x20text-warning', 'filter', 'dp_theme', '292243DnypJE', 'light', 'submit', 'ops_portal_user', '1247048CmkVwP', 'activePersonFilterCount', 'short', 'replace', 'style', 'Received\x20Count', 'trim', 'removeChild', 'classList', '\x22\x20class=\x22text-primary\x20fw-semibold\x20text-decoration-none\x20action-btn\x22><i\x20class=\x22bi\x20bi-pencil-square\x20me-1\x22></i>Edit</a>', 'searchInput', 'setItem', '1966oFsVoN', 'Failed\x20to\x20save\x20record.', 'getDate', 'Request', 'clearBtn', 'getMonth', 'In\x20Progress', 'padStart', 'Requested\x20Department', 'then', 'Mohan', '<span\x20class=\x22badge\x20bg-success-subtle\x20text-success\x20border\x20border-success-subtle\x20rounded-pill\x20ms-1\x22\x20style=\x22font-size:\x200.65rem;\x22>You</span>', '#6c757d', 'target', '\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<tr><td\x20colspan=\x2210\x22\x20class=\x22text-center\x20py-4\x20text-danger\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-exclamation-triangle\x20me-2\x22></i>Unable\x20to\x20load\x20records.\x20Please\x20check\x20your\x20connection.\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<br><button\x20type=\x22button\x22\x20class=\x22btn\x20btn-sm\x20btn-outline-primary\x20mt-2\x20retry-fetch-btn\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<i\x20class=\x22bi\x20bi-arrow-clockwise\x20me-1\x22></i>\x20Retry\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</td></tr>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20', 'middle', '\x20requests', '\x22\x20title=\x22Click\x20to\x20filter\x20by\x20', 'toLocaleString', 'center', 'replaceAll', 'devicePixelRatio', '<i\x20class=\x22bi\x20bi-lock-fill\x20fs-5\x22></i><div><strong>View\x20Only\x20Mode:</strong>\x20This\x20record\x20belongs\x20to\x20<strong>', 'Kalaivanan', '\x22>Next</a></li>', 'N/A', 'Password\x20updated\x20successfully!', '884856YRYNou', 'get', ',\x20<span\x20class=\x22text-body-emphasis\x20fw-bold\x20ms-1\x22>', 'append', '\x20IST</span>', 'error']; _0x393a = function () { return _0xc990b5; }; return _0x393a(); } function setupBadgeFilters() { const _0x3ef39b = _0x1876fa; document[_0x3ef39b(0x8f)](_0x3ef39b(0x1a6))[_0x3ef39b(0x1a8)](_0x57221b => { const _0x20b555 = _0x3ef39b; _0x57221b[_0x20b555(0x149)]['cursor'] = _0x20b555(0x81), _0x57221b['addEventListener'](_0x20b555(0x123), () => { const _0xed53f5 = _0x20b555, _0xb9dd1c = _0x57221b[_0xed53f5(0x1b0)](_0xed53f5(0x10c)); if (!_0xb9dd1c) return; const _0x27c0a6 = document[_0xed53f5(0xac)](_0xed53f5(0xc2)); if (_0x27c0a6) { const _0x91df57 = _0x27c0a6[_0xed53f5(0xf8)](_0xed53f5(0x120)[_0xed53f5(0xf5)](_0xb9dd1c, '\x22]')); if (_0x91df57) return void _0x91df57['click'](); } currentFilter = _0xb9dd1c, currentPage = 0x1, applyFiltersAndRender(); }); }); } function setupSearch() { const _0x44262a = _0x1876fa, _0x434ebc = document['getElementById'](_0x44262a(0x14f)); if (!_0x434ebc) return; let _0x3bc999; _0x434ebc[_0x44262a(0x1ad)](_0x44262a(0x7d), _0x2433d4 => { clearTimeout(_0x3bc999), _0x3bc999 = setTimeout(() => { const _0x418f77 = _0x6d09; searchQuery = _0x2433d4[_0x418f77(0x15e)]['value'][_0x418f77(0x14b)](), currentPage = 0x1, applyFiltersAndRender(); }, 0x12c); }); } function renderPagination() { const _0x53f6e5 = _0x1876fa, _0x2744ea = document[_0x53f6e5(0xac)](_0x53f6e5(0x83)), _0x566912 = document['getElementById'](_0x53f6e5(0xe6)); if (!_0x2744ea || !_0x566912) return; const _0x33eb41 = filteredRecords[_0x53f6e5(0xb4)], _0x2ac592 = Math[_0x53f6e5(0x72)](_0x33eb41 / 0xa) || 0x1, _0xff58b4 = 0xa * (currentPage - 0x1), _0x525bb0 = Math[_0x53f6e5(0xfa)](_0xff58b4 + 0xa, _0x33eb41); if (0x0 === _0x33eb41) return _0x2744ea['innerText'] = _0x53f6e5(0x1be), void (_0x566912[_0x53f6e5(0x12f)] = ''); _0x2744ea[_0x53f6e5(0x1b6)] = 'Showing\x20'[_0x53f6e5(0xf5)](_0xff58b4 + 0x1, _0x53f6e5(0x1cc))[_0x53f6e5(0xf5)](_0x525bb0, '\x20of\x20')[_0x53f6e5(0xf5)](_0x33eb41, '\x20requests'); let _0x14cdfa = ''; _0x14cdfa += _0x53f6e5(0x178)['concat'](0x1 === currentPage ? 'disabled' : '', '\x22><a\x20class=\x22page-link\x22\x20href=\x22#\x22\x20data-page=\x22')['concat'](currentPage - 0x1, _0x53f6e5(0x90)), (((_0x48de49, _0x3ed014) => { const _0xfdcd14 = _0x53f6e5; if (_0x3ed014 <= 0x7) return Array[_0xfdcd14(0x114)]({ 'length': _0x3ed014 }, (_0x536738, _0x5819de) => _0x5819de + 0x1); const _0x126796 = [0x1]; let _0x49280c = Math['max'](0x2, _0x48de49 - 0x1), _0x1359db = Math['min'](_0x3ed014 - 0x1, _0x48de49 + 0x1); _0x48de49 <= 0x3 && (_0x49280c = 0x2, _0x1359db = 0x4), _0x48de49 >= _0x3ed014 - 0x2 && (_0x49280c = _0x3ed014 - 0x3, _0x1359db = _0x3ed014 - 0x1), _0x49280c > 0x2 && _0x126796['push']('...'); for (let _0x217e70 = _0x49280c; _0x217e70 <= _0x1359db; _0x217e70++)_0x126796['push'](_0x217e70); return _0x1359db < _0x3ed014 - 0x1 && _0x126796[_0xfdcd14(0x18b)]('...'), _0x126796[_0xfdcd14(0x18b)](_0x3ed014), _0x126796; })(currentPage, _0x2ac592)[_0x53f6e5(0x1a8)](_0x24623e => { const _0x4353fa = _0x53f6e5; _0x14cdfa += _0x4353fa(0x1a3) === _0x24623e ? '<li\x20class=\x22page-item\x20disabled\x22><span\x20class=\x22page-link\x22>&hellip;</span></li>' : _0x4353fa(0x178)[_0x4353fa(0xf5)](currentPage === _0x24623e ? 'active' : '', _0x4353fa(0x1c7))[_0x4353fa(0xf5)](_0x24623e, '\x22>')[_0x4353fa(0xf5)](_0x24623e, '</a></li>'); }), _0x14cdfa += '<li\x20class=\x22page-item\x20'[_0x53f6e5(0xf5)](currentPage === _0x2ac592 ? 'disabled' : '', _0x53f6e5(0x1c7))['concat'](currentPage + 0x1, _0x53f6e5(0x169)), _0x566912[_0x53f6e5(0x12f)] = _0x14cdfa, _0x566912[_0x53f6e5(0x8f)](_0x53f6e5(0x7a))[_0x53f6e5(0x1a8)](_0x51501c => { const _0x58acde = _0x53f6e5; _0x51501c[_0x58acde(0x1ad)](_0x58acde(0x123), _0x11e0ff => { const _0x629a66 = _0x58acde; _0x11e0ff[_0x629a66(0x1b4)](); const _0x5ab1b6 = parseInt(_0x11e0ff['currentTarget']['getAttribute'](_0x629a66(0x85)), 0xa); _0x5ab1b6 >= 0x1 && _0x5ab1b6 <= _0x2ac592 && _0x5ab1b6 !== currentPage && (currentPage = _0x5ab1b6, applyFiltersAndRender()); }); })); } function lockActionTakenByField(_0x1858cb, _0x3fc5d3) { const _0x4c96c9 = _0x1876fa, _0x2c88ca = _0x1858cb[_0x4c96c9(0xb3)]['Action\x20Taken\x20By']; if (!_0x2c88ca) return; if (_0x3fc5d3) { if (!Array[_0x4c96c9(0x114)](_0x2c88ca[_0x4c96c9(0x109)])[_0x4c96c9(0x1a4)](_0xb78072 => _0xb78072['value']['toLowerCase']() === _0x3fc5d3[_0x4c96c9(0x1d4)]())) { const _0x25b4af = document[_0x4c96c9(0x12d)](_0x4c96c9(0x139)); _0x25b4af[_0x4c96c9(0x1cd)] = _0x3fc5d3, _0x25b4af[_0x4c96c9(0xd2)] = _0x3fc5d3, _0x2c88ca[_0x4c96c9(0x128)](_0x25b4af); } _0x2c88ca[_0x4c96c9(0x1cd)] = Array[_0x4c96c9(0x114)](_0x2c88ca[_0x4c96c9(0x109)])[_0x4c96c9(0x107)](_0x49829f => _0x49829f[_0x4c96c9(0x1cd)][_0x4c96c9(0x1d4)]() === _0x3fc5d3[_0x4c96c9(0x1d4)]())?.[_0x4c96c9(0x1cd)] || _0x3fc5d3; } _0x2c88ca[_0x4c96c9(0x1bc)] = !0x0; let _0x447766 = _0x1858cb['querySelector'](_0x4c96c9(0xdc)); _0x447766 || (_0x447766 = document[_0x4c96c9(0x12d)](_0x4c96c9(0x7d)), _0x447766['type'] = _0x4c96c9(0x105), _0x447766[_0x4c96c9(0x1ce)] = 'Action\x20Taken\x20By', _0x1858cb['appendChild'](_0x447766)), _0x447766['value'] = _0x2c88ca[_0x4c96c9(0x1cd)]; } function applyReadOnlyMode(_0x2320d1, _0x31d01b) { const _0x52429c = _0x1876fa, _0x15387f = document[_0x52429c(0xac)](_0x52429c(0x196)), _0x30e559 = document[_0x52429c(0xac)]('formSubtitle'), _0x28259f = document[_0x52429c(0xac)](_0x52429c(0x189)), _0xbfb07 = document['getElementById'](_0x52429c(0x155)); if (_0x15387f && (_0x15387f[_0x52429c(0x1b6)] = _0x52429c(0xa2)), _0x30e559 && (_0x30e559[_0x52429c(0x1b6)] = _0x52429c(0x119)), _0x28259f && _0x28259f[_0x52429c(0x14d)][_0x52429c(0xf1)](_0x52429c(0x11c)), _0xbfb07 && _0xbfb07[_0x52429c(0x14d)][_0x52429c(0xf1)]('d-none'), Array[_0x52429c(0x114)](_0x2320d1[_0x52429c(0xb3)])[_0x52429c(0x1a8)](_0x1bee3d => { const _0x335886 = _0x52429c; 'A' !== _0x1bee3d[_0x335886(0x117)] && (_0x1bee3d[_0x335886(0x1bc)] = !0x0); }), !document[_0x52429c(0xac)]('readOnlyBanner')) { const _0x3711f8 = document[_0x52429c(0x12d)](_0x52429c(0x1aa)); _0x3711f8['id'] = _0x52429c(0x86), _0x3711f8[_0x52429c(0x174)] = _0x52429c(0x121), _0x3711f8[_0x52429c(0xb5)]('role', 'alert'), _0x3711f8[_0x52429c(0x12f)] = _0x52429c(0x167)[_0x52429c(0xf5)](escapeHtml(_0x31d01b || _0x52429c(0xd0)), _0x52429c(0x12b)), _0x2320d1[_0x52429c(0x98)](_0x3711f8); } } function setupFormLogic(_0x19689a) { const _0x4d62 = _0x1876fa, _0x33ef76 = new URLSearchParams(window['location'][_0x4d62(0x1c6)])[_0x4d62(0x16d)](_0x4d62(0x18a)), _0x56a210 = document[_0x4d62(0xac)]('submitBtn'), _0x25055d = document[_0x4d62(0xac)]('refNumberInput'), _0x67581 = document[_0x4d62(0xac)](_0x4d62(0x10a)), _0x6317a7 = document[_0x4d62(0xac)](_0x4d62(0x126)); if (_0x33ef76 && _0x4d62(0xc3) !== _0x33ef76 && _0x4d62(0x16a) !== _0x33ef76) { const _0x4ab6a5 = document['getElementById'](_0x4d62(0x196)), _0xd7ffd5 = document[_0x4d62(0xac)](_0x4d62(0x80)); _0x4ab6a5 && (_0x4ab6a5[_0x4d62(0x1b6)] = _0x4d62(0x111)), _0xd7ffd5 && (_0xd7ffd5[_0x4d62(0x1b6)] = _0x4d62(0xcb)), _0x56a210 && (_0x56a210[_0x4d62(0x12f)] = '<i\x20class=\x22bi\x20bi-save\x20me-2\x22></i>\x20Update\x20Request'), _0x25055d && (_0x25055d[_0x4d62(0x1cd)] = _0x33ef76); const _0x3009f3 = document[_0x4d62(0x12d)](_0x4d62(0x7d)); _0x3009f3[_0x4d62(0x122)] = _0x4d62(0x105), _0x3009f3[_0x4d62(0x1ce)] = 'originalId', _0x3009f3[_0x4d62(0x1cd)] = _0x33ef76, _0x19689a[_0x4d62(0x128)](_0x3009f3), _0x67581 && (_0x67581[_0x4d62(0x14d)][_0x4d62(0x1d8)](_0x4d62(0x11c)), _0x67581['style'][_0x4d62(0xc1)] = _0x4d62(0xfc)); const _0x440b3e = setTimeout(() => { const _0x355775 = _0x4d62; _0x6317a7 && _0x6317a7[_0x355775(0x14d)][_0x355775(0x1d8)](_0x355775(0x11c)); }, 0x1770); _0x6317a7 && _0x6317a7[_0x4d62(0x1ad)](_0x4d62(0x123), () => { const _0x4e9c6a = _0x4d62; window[_0x4e9c6a(0xce)]['replace'](_0x4e9c6a(0x1ca)); }); const _0x15d719 = _0x493898 => { const _0x371f7c = _0x4d62; _0x493898 && (populateForm(_0x19689a, _0x493898), canEditRecord(_0x493898) ? isCurrentUserAdmin() || lockActionTakenByField(_0x19689a, _0x493898[_0x371f7c(0x1db)]) : applyReadOnlyMode(_0x19689a, _0x493898[_0x371f7c(0x1db)])), clearTimeout(_0x440b3e), _0x67581 && (_0x67581[_0x371f7c(0x149)][_0x371f7c(0x1de)] = _0x371f7c(0xb6), _0x67581['style'][_0x371f7c(0xb0)] = '0', setTimeout(() => { const _0xe87d43 = _0x371f7c; _0x67581[_0xe87d43(0x14d)][_0xe87d43(0xf1)](_0xe87d43(0x11c)), _0x67581[_0xe87d43(0x149)]['display'] = _0xe87d43(0x7b), _0x67581[_0xe87d43(0x149)][_0xe87d43(0xb0)] = '1'; }, 0x12c)); }, _0x3ec591 = getFromCache(); if (_0x3ec591) { const _0x4c2490 = _0x3ec591[_0x4d62(0x107)](_0x54f18a => String(_0x54f18a[_0x4d62(0x184)]) === String(_0x33ef76)); _0x4c2490 && setTimeout(() => _0x15d719(_0x4c2490), 0xc8); } fetchWithRetry('/api/cfdb?action=get_one&id=' + encodeURIComponent(_0x33ef76), {}, 0x3, 0x1f4)[_0x4d62(0x15a)](_0x6ff61d => { const _0x1ab1ac = _0x4d62; _0x6ff61d && !_0x6ff61d['error'] ? _0x67581 && !_0x67581[_0x1ab1ac(0x14d)]['contains'](_0x1ab1ac(0x11c)) && _0x15d719(_0x6ff61d) : (showToast('Record\x20not\x20found\x20in\x20database!', _0x1ab1ac(0x171)), setTimeout(() => window[_0x1ab1ac(0xce)][_0x1ab1ac(0x148)](_0x1ab1ac(0x1ca)), 0x5dc)); })[_0x4d62(0x10b)](_0x1cc64f => { const _0x12a52b = _0x4d62; console['error'](_0x12a52b(0x104), _0x1cc64f), _0x67581 && !_0x67581['classList']['contains'](_0x12a52b(0x11c)) && (showToast(_0x12a52b(0x1c3), 'error'), setTimeout(() => window['location'][_0x12a52b(0x148)](_0x12a52b(0x1ca)), 0x5dc)); }); } else _0x25055d && (_0x25055d[_0x4d62(0x1cd)] = '', _0x25055d[_0x4d62(0xe8)] = _0x4d62(0x187)), isCurrentUserAdmin() || lockActionTakenByField(_0x19689a, getCurrentUserDisplayName()); _0x19689a[_0x4d62(0x1ad)](_0x4d62(0x143), async _0x18567c => { const _0x25d74c = _0x4d62; _0x18567c[_0x25d74c(0x1b4)](); const _0x2ade52 = _0x56a210 ? _0x56a210[_0x25d74c(0x12f)] : _0x25d74c(0x12a); _0x56a210 && (_0x56a210[_0x25d74c(0x12f)] = _0x25d74c(0x7f), _0x56a210[_0x25d74c(0x1bc)] = !0x0); const _0x157fd7 = new FormData(_0x19689a), _0x11ce93 = new URLSearchParams(_0x157fd7), _0x37008c = _0x11ce93[_0x25d74c(0xe3)]('originalId') ? _0x25d74c(0xfe) : _0x25d74c(0xf1); _0x11ce93[_0x25d74c(0x16f)]('action', _0x37008c), _0x11ce93[_0x25d74c(0x16f)](_0x25d74c(0xb9), sessionStorage['getItem'](_0x25d74c(0x144)) || _0x25d74c(0xa9)); try { const _0x16a801 = await fetch(scriptURL, { 'method': _0x25d74c(0x10e), 'headers': { 'Authorization': _0x25d74c(0x17c) + (sessionStorage[_0x25d74c(0x1d7)](_0x25d74c(0x92)) || '') }, 'body': _0x11ce93 }); if (0x191 === _0x16a801[_0x25d74c(0x9f)]) return sessionStorage[_0x25d74c(0x18c)](_0x25d74c(0x92)), sessionStorage['removeItem'](_0x25d74c(0x144)), sessionStorage[_0x25d74c(0x18c)](_0x25d74c(0x102)), sessionStorage[_0x25d74c(0x18c)](_0x25d74c(0x125)), sessionStorage[_0x25d74c(0x18c)](CACHE_KEY), showToast('Session\x20expired.\x20Redirecting\x20to\x20login...', _0x25d74c(0x188)), void setTimeout(() => window[_0x25d74c(0xce)]['replace'](_0x25d74c(0xdf)), 0x5dc); const _0x4e7277 = await _0x16a801[_0x25d74c(0x1a9)](); if (_0x4e7277 && 'success' === _0x4e7277[_0x25d74c(0x130)]) clearCache(), (showToast(_0x25d74c(0xf1) === _0x37008c ? _0x25d74c(0xd5)[_0x25d74c(0xf5)](_0x4e7277['id']) : 'Request\x20updated\x20successfully!', 'success'), setTimeout(() => window['location'][_0x25d74c(0x148)](_0x25d74c(0x1ca)), 0x3e8)); else showToast(_0x25d74c(0x1d6) + (_0x4e7277?.[_0x25d74c(0x171)] || _0x25d74c(0x152)), _0x25d74c(0x171)); } catch (_0x29346a) { console[_0x25d74c(0x171)]('Submit\x20error:', _0x29346a), showToast('Network\x20error.\x20Please\x20check\x20your\x20connection.', _0x25d74c(0x171)); } finally { _0x56a210 && (_0x56a210[_0x25d74c(0x12f)] = _0x2ade52, _0x56a210[_0x25d74c(0x1bc)] = !0x1); } }); const _0xa2c7a3 = document['getElementById'](_0x4d62(0x155)); _0xa2c7a3 && _0xa2c7a3['addEventListener'](_0x4d62(0x123), () => { const _0xce88be = _0x4d62; _0x19689a[_0xce88be(0xfd)](), _0x33ef76 && _0xce88be(0xc3) !== _0x33ef76 && _0xce88be(0x16a) !== _0x33ef76 && _0x25055d && (_0x25055d[_0xce88be(0x1cd)] = _0x33ef76), isCurrentUserAdmin() || lockActionTakenByField(_0x19689a, getCurrentUserDisplayName()); }); } function populateForm(_0x2e5dda, _0x401a08) { const _0x259c71 = _0x1876fa;['Requested\x20Department', _0x259c71(0x13b), _0x259c71(0x1dd), _0x259c71(0x1db), _0x259c71(0xf6), _0x259c71(0x108), _0x259c71(0x138), _0x259c71(0x14a), _0x259c71(0x1b5), _0x259c71(0xa3), _0x259c71(0xf0), 'Savings'][_0x259c71(0x1a8)](_0xa7d17c => { const _0x5deaea = _0x259c71, _0x322e87 = _0x2e5dda[_0x5deaea(0xb3)][_0xa7d17c]; _0x322e87 && void 0x0 !== _0x401a08[_0xa7d17c] && null !== _0x401a08[_0xa7d17c] && (_0x5deaea(0x17e) === _0x322e87['type'] ? _0x322e87['value'] = formatDateForInput(_0x401a08[_0xa7d17c]) : _0x322e87[_0x5deaea(0x1cd)] = _0x401a08[_0xa7d17c]); }); } function formatDateForInput(_0x19eb6a) { const _0x377173 = _0x1876fa; if (!_0x19eb6a) return ''; const _0x7fbdb4 = String(_0x19eb6a)[_0x377173(0x14b)](); if (/^\d{4}-\d{2}-\d{2}$/[_0x377173(0xb7)](_0x7fbdb4)) return _0x7fbdb4; const _0x2cb151 = new Date(_0x7fbdb4); if (isNaN(_0x2cb151[_0x377173(0x133)]())) return ''; return ''['concat'](_0x2cb151[_0x377173(0xf4)](), '-')[_0x377173(0xf5)](String(_0x2cb151[_0x377173(0x156)]() + 0x1)[_0x377173(0x158)](0x2, '0'), '-')[_0x377173(0xf5)](String(_0x2cb151['getDate']())[_0x377173(0x158)](0x2, '0')); } function formatValueForCSV(_0x2fd022, _0x3c25f9) { const _0x413718 = _0x1876fa; if (null == _0x3c25f9) return ''; let _0x5d4dad = String(_0x3c25f9); if (/^[=+\-@\t\r]/[_0x413718(0xb7)](_0x5d4dad) && (_0x5d4dad = '\x27' + _0x5d4dad), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/[_0x413718(0xb7)](_0x5d4dad)) { const _0x1b521a = new Date(_0x5d4dad); if (isNaN(_0x1b521a[_0x413718(0x133)]())) return _0x5d4dad; const _0x5ae1d7 = { 'timeZone': _0x413718(0xc8) }, _0x91f7e4 = String(_0x1b521a[_0x413718(0x163)](_0x413718(0x79), { ..._0x5ae1d7, 'day': _0x413718(0xe5) }))[_0x413718(0x158)](0x2, '0'), _0x12bd49 = String(_0x1b521a[_0x413718(0x163)](_0x413718(0x79), { ..._0x5ae1d7, 'month': _0x413718(0xe5) }))[_0x413718(0x158)](0x2, '0'), _0x25725a = _0x1b521a[_0x413718(0x163)](_0x413718(0x79), { ..._0x5ae1d7, 'year': _0x413718(0x175) }); if (_0x413718(0xea) === _0x2fd022) return _0x1b521a[_0x413718(0x163)](_0x413718(0xd4), { 'timeZone': _0x413718(0xc8), 'day': _0x413718(0xe5), 'month': _0x413718(0xe5), 'year': 'numeric', 'hour': _0x413718(0xe5), 'minute': _0x413718(0xe5), 'second': '2-digit', 'hour12': !0x0 }); return ''[_0x413718(0xf5)](_0x91f7e4, '-')[_0x413718(0xf5)](_0x12bd49, '-')['concat'](_0x25725a); } if (/^\d{4}-\d{2}-\d{2}$/[_0x413718(0xb7)](_0x5d4dad)) { const _0x320459 = _0x5d4dad[_0x413718(0x13d)]('-'); return ''['concat'](_0x320459[0x2], '-')[_0x413718(0xf5)](_0x320459[0x1], '-')[_0x413718(0xf5)](_0x320459[0x0]); } return _0x5d4dad; } function setupDownloadButton() { const _0x3d02bc = _0x1876fa, _0x2a9e23 = document[_0x3d02bc(0xac)](_0x3d02bc(0x180)); _0x2a9e23 && _0x2a9e23[_0x3d02bc(0x1ad)](_0x3d02bc(0x123), () => { const _0x18e362 = _0x3d02bc; if (0x0 === allRecords['length']) return void showToast('No\x20data\x20available\x20to\x20download.', _0x18e362(0x188)); const _0x49f18b = Object[_0x18e362(0x132)](allRecords[0x0])[_0x18e362(0x13f)](_0x486a74 => 'Timestamp' !== _0x486a74), _0x48248f = []; _0x48248f[_0x18e362(0x18b)](_0x49f18b[_0x18e362(0x99)](_0x104029 => '\x22'[_0x18e362(0xf5)](_0x104029, '\x22'))[_0x18e362(0xa4)](',')), allRecords['forEach'](_0x2f997c => { const _0x423e09 = _0x18e362, _0x247805 = _0x49f18b[_0x423e09(0x99)](_0xa85386 => { const _0x16441d = _0x423e09; let _0x2be5e6 = _0x2f997c[_0xa85386] || ''; return _0x2be5e6 = formatValueForCSV(_0xa85386, _0x2be5e6), _0x2be5e6 = String(_0x2be5e6)[_0x16441d(0x165)]('\x22', '\x22\x22'), '\x22'[_0x16441d(0xf5)](_0x2be5e6, '\x22'); }); _0x48248f[_0x423e09(0x18b)](_0x247805[_0x423e09(0xa4)](',')); }); const _0x49aa6c = '\ufeff' + _0x48248f['join']('\x0a'), _0x2d05cc = new Blob([_0x49aa6c], { 'type': _0x18e362(0x8b) }), _0x20be99 = URL[_0x18e362(0x1ac)](_0x2d05cc), _0x54de11 = document[_0x18e362(0x12d)]('a'), _0xd41026 = new Date(), _0xaf4cd5 = ''[_0x18e362(0xf5)](_0xd41026[_0x18e362(0xf4)](), '-')[_0x18e362(0xf5)](String(_0xd41026[_0x18e362(0x156)]() + 0x1)[_0x18e362(0x158)](0x2, '0'), '-')[_0x18e362(0xf5)](String(_0xd41026[_0x18e362(0x153)]())[_0x18e362(0x158)](0x2, '0')); _0x54de11[_0x18e362(0xb5)](_0x18e362(0x1ba), _0x20be99), _0x54de11[_0x18e362(0xb5)]('download', 'Data_Purity_Records_'[_0x18e362(0xf5)](_0xaf4cd5, _0x18e362(0x1bf))), _0x54de11[_0x18e362(0x149)][_0x18e362(0x106)] = 'hidden', document['body'][_0x18e362(0x128)](_0x54de11), _0x54de11[_0x18e362(0x123)](), document[_0x18e362(0xbc)][_0x18e362(0x14c)](_0x54de11), URL['revokeObjectURL'](_0x20be99), showToast(_0x18e362(0xb1), 'success'); }); } document[_0x1876fa(0x1ad)](_0x1876fa(0x1a5), () => { const _0x3db1bd = _0x1876fa; initTheme(), startISTClock(), setupChangePasswordModal(), document[_0x3db1bd(0x8f)](_0x3db1bd(0x198))[_0x3db1bd(0x1a8)](_0xa93f9 => { const _0xfa74c7 = _0x3db1bd; _0xa93f9[_0xfa74c7(0x1ad)](_0xfa74c7(0x123), _0x447e60 => { const _0xf75ca1 = _0xfa74c7; _0x447e60[_0xf75ca1(0x1b4)](), logout(); }); }), document[_0x3db1bd(0xac)](_0x3db1bd(0x93)) && (loadFromCacheOrFetch(), setupFilters(), setupBadgeFilters(), setupSearch(), setupDownloadButton(), setupTableDelegation(), setupPersonFilterListeners()); const _0x1b3488 = document[_0x3db1bd(0xac)](_0x3db1bd(0x7e)); _0x1b3488 && setupFormLogic(_0x1b3488); const _0x35ac2f = getCurrentUserDisplayName(), _0x4d9510 = document['getElementById'](_0x3db1bd(0x183)); _0x35ac2f && _0x4d9510 && (isCurrentUserAdmin() ? _0x4d9510[_0x3db1bd(0x12f)] = ''[_0x3db1bd(0xf5)](escapeHtml(_0x35ac2f), _0x3db1bd(0x84)) : _0x4d9510[_0x3db1bd(0x1b6)] = _0x35ac2f), isCurrentUserAdmin() && document[_0x3db1bd(0x8f)]('.admin-only-nav')['forEach'](_0x166fb4 => { const _0x30eda2 = _0x3db1bd; _0x166fb4[_0x30eda2(0x14d)]['remove']('d-none'); }); });
+// ==========================================
+// DeG - Data Purity Operations Portal
+// Core Application Logic
+// ==========================================
+
+const scriptURL = '/api/cfdb';
+
+// Global Application State
+let allRecords = [];
+let filteredRecords = [];
+let currentPage = 1;
+const recordsPerPage = 10;
+let currentFilter = 'all';
+let selectedPerson = 'all';
+let searchQuery = '';
+
+const DEFAULT_MEMBERS = [
+    'Akash Karmegam',
+    'Ganesh Velu',
+    'Kalaivanan',
+    'Mohan',
+    'Praveenraj',
+    'Swathi'
+];
+
+const EXCLUDED_MEMBERS = [
+    'Martina Maria Pushpam',
+    'Nivas Saravana'
+];
+
+// Cache Configuration
+const CACHE_KEY = 'ops_portal_records_cache';
+const CACHE_TTL = 60 * 1000; // 60 seconds
+
+// Auth Context Helpers
+function getCurrentUserRole() {
+    return sessionStorage.getItem('ops_portal_role') || 'user';
+}
+
+function getCurrentUserDisplayName() {
+    return (sessionStorage.getItem('ops_portal_display_name') || sessionStorage.getItem('ops_portal_user') || '').trim();
+}
+
+function isCurrentUserAdmin() {
+    return getCurrentUserRole() === 'admin';
+}
+
+function canEditRecord(record) {
+    if (isCurrentUserAdmin()) return true;
+    const owner = ((record && record['Action Taken By']) || '').trim().toLowerCase();
+    const displayName = getCurrentUserDisplayName().toLowerCase();
+    const username = (sessionStorage.getItem('ops_portal_user') || '').trim().toLowerCase();
+    return Boolean(owner && ((displayName && owner === displayName) || (username && owner === username)));
+}
+
+// ==========================================
+// Live IST Clock & Greeting (Day, Date, 24h Time)
+// ==========================================
+function getISTGreeting(hour) {
+    if (hour >= 5 && hour < 12) return 'Good Morning';
+    if (hour >= 12 && hour < 16) return 'Good Afternoon';
+    if (hour >= 16 && hour < 21) return 'Good Evening';
+    return 'Good Night';
+}
+
+function startISTClock() {
+    const clockEl = document.getElementById('istClock');
+    const greetingEl = document.getElementById('userGreeting');
+    if (!clockEl && !greetingEl) return;
+
+    const displayName = getCurrentUserDisplayName() || 'User';
+    const adminBadge = isCurrentUserAdmin()
+        ? ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Admin</span>'
+        : '';
+
+    const update = () => {
+        const now = new Date();
+        const istHour = parseInt(now.toLocaleString('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            hour12: false
+        }), 10) % 24;
+
+        if (greetingEl) {
+            const greeting = getISTGreeting(istHour);
+            greetingEl.innerHTML = `<i class="bi bi-sun-fill text-warning me-1"></i> ${greeting}, <span class="text-body-emphasis fw-bold ms-1">${escapeHtml(displayName)}</span>${adminBadge}`;
+        }
+
+        if (clockEl) {
+            const dayDate = now.toLocaleDateString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                weekday: 'short',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            const timeStr = now.toLocaleTimeString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            clockEl.innerHTML = `<i class="bi bi-clock-fill text-primary"></i> <span>${dayDate}</span> <span class="text-body-tertiary">|</span> <span>${timeStr} IST</span>`;
+        }
+    };
+    update();
+    setInterval(update, 1000);
+}
+
+// ==========================================
+// Navbar Profile Avatar & Account Settings
+// (Editable Username w/ Availability Check, Password & Photo)
+// ==========================================
+function renderNavbarAvatar() {
+    const avatarEl = document.getElementById('navProfileAvatar');
+    if (!avatarEl) return;
+    const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
+    if (avatarData && avatarData.startsWith('data:image/')) {
+        avatarEl.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
+    } else {
+        avatarEl.innerHTML = '<i class="bi bi-person"></i>';
+    }
+}
+
+function resizeImageToAvatarDataUrl(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const size = 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                const sx = (img.width - minSide) / 2;
+                const sy = (img.height - minSide) / 2;
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+            };
+            img.onerror = () => reject(new Error('Invalid image file.'));
+            img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Failed to read image file.'));
+        reader.readAsDataURL(file);
+    });
+}
+
+function setupChangePasswordModal() {
+    const openBtn = document.getElementById('changePasswordBtn');
+    const navAvatarBtn = document.getElementById('navProfileAvatar');
+    const modalEl = document.getElementById('changePasswordModal');
+    const form = document.getElementById('changePasswordForm');
+    if (!modalEl || !form) return;
+
+    let pendingAvatar = undefined;
+    let usernameAvailable = true;
+    let checkTimer = null;
+
+    const usernameInput = document.getElementById('cpUsername');
+    const feedbackEl = document.getElementById('cpUsernameFeedback');
+    const previewEl = document.getElementById('cpAvatarPreview');
+    const fileInput = document.getElementById('cpAvatarFile');
+    const removeAvatarBtn = document.getElementById('cpRemoveAvatarBtn');
+
+    const updateAvatarPreview = (dataUrl) => {
+        if (!previewEl) return;
+        if (dataUrl && dataUrl.startsWith('data:image/')) {
+            previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview" class="w-100 h-100 rounded-circle object-fit-cover">`;
+            if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
+        } else {
+            previewEl.innerHTML = '<i class="bi bi-person fs-3"></i>';
+            if (removeAvatarBtn) removeAvatarBtn.classList.add('d-none');
+        }
+    };
+
+    const openModal = () => {
+        form.reset();
+        pendingAvatar = undefined;
+        usernameAvailable = true;
+        const currentUsername = sessionStorage.getItem('ops_portal_user') || '';
+        const displayInput = document.getElementById('cpDisplayName');
+        if (usernameInput) usernameInput.value = currentUsername;
+        if (displayInput) displayInput.value = getCurrentUserDisplayName();
+        if (feedbackEl) {
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'form-text small';
+        }
+        updateAvatarPreview(sessionStorage.getItem('ops_portal_avatar') || '');
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    };
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (navAvatarBtn) {
+        navAvatarBtn.style.cursor = 'pointer';
+        navAvatarBtn.addEventListener('click', openModal);
+    }
+
+    const checkUsername = async () => {
+        if (!usernameInput || !feedbackEl) return true;
+        const candidate = usernameInput.value.trim();
+        const currentUsername = sessionStorage.getItem('ops_portal_user') || '';
+        if (!candidate || candidate.toLowerCase() === currentUsername.toLowerCase()) {
+            feedbackEl.textContent = '';
+            feedbackEl.className = 'form-text small';
+            usernameAvailable = true;
+            return true;
+        }
+        feedbackEl.textContent = 'Checking availability...';
+        feedbackEl.className = 'form-text small text-muted';
+        try {
+            const res = await fetch('/api/auth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + (sessionStorage.getItem('ops_portal_token') || '')
+                },
+                body: JSON.stringify({ action: 'check_username', username: candidate })
+            });
+            const data = await res.json();
+            usernameAvailable = Boolean(data.available);
+            feedbackEl.textContent = data.message || '';
+            feedbackEl.className = `form-text small ${usernameAvailable ? 'text-success' : 'text-danger'}`;
+            return usernameAvailable;
+        } catch {
+            return true;
+        }
+    };
+
+    if (usernameInput) {
+        usernameInput.addEventListener('input', () => {
+            clearTimeout(checkTimer);
+            checkTimer = setTimeout(checkUsername, 400);
+        });
+        usernameInput.addEventListener('blur', checkUsername);
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                pendingAvatar = await resizeImageToAvatarDataUrl(file);
+                updateAvatarPreview(pendingAvatar);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    }
+
+    if (removeAvatarBtn) {
+        removeAvatarBtn.addEventListener('click', () => {
+            pendingAvatar = '';
+            if (fileInput) fileInput.value = '';
+            updateAvatarPreview('');
+        });
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const saveBtn = document.getElementById('cpSaveBtn');
+        const origHtml = saveBtn ? saveBtn.innerHTML : 'Save Changes';
+        const newUsername = usernameInput ? usernameInput.value.trim() : '';
+        const currentPassword = document.getElementById('cpCurrentPassword')?.value || '';
+        const newPassword = document.getElementById('cpNewPassword')?.value || '';
+        const confirmPassword = document.getElementById('cpConfirmPassword')?.value || '';
+
+        if (newPassword && newPassword !== confirmPassword) {
+            showToast('New password and confirmation do not match.', 'warning');
+            return;
+        }
+
+        if (!usernameAvailable) {
+            showToast('Please choose an available username.', 'warning');
+            return;
+        }
+
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saving...';
+        }
+
+        try {
+            const payload = {
+                action: 'update_profile',
+                newUsername,
+                currentPassword,
+                newPassword
+            };
+            if (pendingAvatar !== undefined) {
+                payload.avatar = pendingAvatar;
+            }
+
+            const response = await fetch('/api/auth', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + (sessionStorage.getItem('ops_portal_token') || '')
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to update account settings.');
+            }
+            if (data.token) sessionStorage.setItem('ops_portal_token', data.token);
+            if (data.username) sessionStorage.setItem('ops_portal_user', data.username);
+            if (Object.prototype.hasOwnProperty.call(data, 'avatar')) {
+                sessionStorage.setItem('ops_portal_avatar', data.avatar || '');
+                renderNavbarAvatar();
+            }
+            showToast(data.message || 'Account settings updated!', 'success');
+            bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            form.reset();
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = origHtml;
+            }
+        }
+    });
+}
+
+// ==========================================
+// Toast Notification Utility (Non-blocking)
+// ==========================================
+function showToast(message, type = 'info', duration = 3500) {
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        container.setAttribute('aria-live', 'polite');
+        container.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+
+    let iconClass = 'bi-info-circle-fill';
+    if (type === 'success') iconClass = 'bi-check-circle-fill';
+    else if (type === 'error') iconClass = 'bi-exclamation-triangle-fill';
+    else if (type === 'warning') iconClass = 'bi-exclamation-circle-fill';
+
+    toast.innerHTML = `<i class="bi ${iconClass} me-2"></i><span>${escapeHtml(message)}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        toast.style.transition = 'all 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, duration);
+}
+
+// ==========================================
+// Theme (Dark / Light Mode) Management
+// ==========================================
+function initTheme() {
+    const currentTheme = localStorage.getItem('dp_theme') || 'light';
+    applyTheme(currentTheme);
+
+    const themeToggleBtn = document.getElementById('themeToggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const activeTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            const newTheme = activeTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(newTheme);
+        });
+    }
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('dp_theme', theme);
+
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+        if (theme === 'dark') {
+            icon.className = 'bi bi-sun-fill text-warning';
+        } else {
+            icon.className = 'bi bi-moon-fill';
+        }
+    }
+
+    // Redraw pie chart if present on page to adapt colors/contrast
+    if (document.getElementById('statusPieChart')) {
+        const isFiltered = currentFilter !== 'all' || searchQuery || selectedPerson !== 'all';
+        const sourceData = isFiltered ? filteredRecords : allRecords;
+        drawStatusPieChart(sourceData);
+    }
+}
+
+// ==========================================
+// Lifecycle Entry Point
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    startISTClock();
+    renderNavbarAvatar();
+    setupChangePasswordModal();
+
+    // Attach global logout button listeners (replaces inline onclick for CSP)
+    document.querySelectorAll('.logout-btn, #logoutBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+    });
+
+    const tableBody = document.getElementById('tableBody');
+    if (tableBody) {
+        loadFromCacheOrFetch();
+        setupFilters();
+        setupBadgeFilters();
+        setupSearch();
+        setupDownloadButton();
+        setupTableDelegation();
+        setupPersonFilterListeners();
+    }
+
+    const form = document.getElementById('requestForm');
+    if (form) {
+        setupFormLogic(form);
+    }
+
+    // Display logged-in user name & role badge
+    const displayName = getCurrentUserDisplayName();
+    const userDisplay = document.getElementById('currentUserDisplay');
+    if (displayName && userDisplay) {
+        if (isCurrentUserAdmin()) {
+            userDisplay.innerHTML = `${escapeHtml(displayName)} <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-1">Admin</span>`;
+        } else {
+            userDisplay.innerText = displayName;
+        }
+    }
+
+    // Show admin-only navigation links
+    if (isCurrentUserAdmin()) {
+        document.querySelectorAll('.admin-only-nav').forEach(el => {
+            el.classList.remove('d-none');
+        });
+    }
+});
+
+// ==========================================
+// Cache Helpers (Stale-While-Revalidate)
+// ==========================================
+function saveToCache(data) {
+    try {
+        const payload = { data: data, timestamp: Date.now() };
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    } catch (e) {
+        console.warn('SessionStorage cache quota exceeded:', e);
+    }
+}
+
+function getFromCache() {
+    try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const payload = JSON.parse(raw);
+        if (Date.now() - payload.timestamp > CACHE_TTL) return null;
+        return payload.data;
+    } catch (e) {
+        return null;
+    }
+}
+
+function clearCache() {
+    sessionStorage.removeItem(CACHE_KEY);
+}
+
+// ==========================================
+// Smart Fetch with Token & Retry
+// ==========================================
+async function fetchWithRetry(url, options = {}, retries = 3, delay = 500) {
+    const token = sessionStorage.getItem('ops_portal_token') || '';
+    const headers = {
+        ...(options.headers || {}),
+        'Authorization': 'Bearer ' + token
+    };
+
+    const mergedOptions = { ...options, headers };
+
+    for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+            const response = await fetch(url, mergedOptions);
+
+            if (response.status === 401) {
+                sessionStorage.removeItem('ops_portal_token');
+                sessionStorage.removeItem('ops_portal_user');
+                sessionStorage.removeItem('ops_portal_role');
+                sessionStorage.removeItem('ops_portal_display_name');
+                sessionStorage.removeItem(CACHE_KEY);
+                window.location.replace('/login?timeout=true');
+                return null;
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            if (attempt === retries) throw error;
+            await new Promise(r => setTimeout(r, delay * attempt));
+        }
+    }
+}
+
+// ==========================================
+// Data Fetching & Caching
+// ==========================================
+async function loadFromCacheOrFetch() {
+    const tableBody = document.getElementById('tableBody');
+    const cached = getFromCache();
+
+    if (cached && Array.isArray(cached) && cached.length >= 0) {
+        allRecords = [...cached];
+        renderPersonBadges();
+        updateStats();
+        applyFiltersAndRender();
+        // Background silent refresh
+        fetchAndRenderRecords(true);
+    } else {
+        if (tableBody) {
+            tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div><br><span class="text-muted small mt-2 d-inline-block">Loading records...</span></td></tr>`;
+        }
+        fetchAndRenderRecords(false);
+    }
+}
+
+async function fetchAndRenderRecords(isBackgroundRefresh = false) {
+    try {
+        const data = await fetchWithRetry(scriptURL + '?action=get', {}, 3, 500);
+        if (!data) return;
+
+        saveToCache(data);
+
+        // Avoid re-rendering if background refresh data hasn't changed
+        // Lightweight comparison: check length and sample a few records instead of full JSON.stringify
+        if (isBackgroundRefresh && data.length === allRecords.length) {
+            let same = true;
+            const sampleIndices = [0, Math.floor(data.length / 2), data.length - 1];
+            for (const idx of sampleIndices) {
+                if (idx >= 0 && idx < data.length) {
+                    if (JSON.stringify(data[idx]) !== JSON.stringify(allRecords[idx])) {
+                        same = false;
+                        break;
+                    }
+                }
+            }
+            if (same) return;
+        }
+
+        allRecords = [...data];
+        renderPersonBadges();
+        updateStats();
+        applyFiltersAndRender();
+    } catch (error) {
+        console.error('Error fetching records:', error);
+        if (!isBackgroundRefresh || allRecords.length === 0) {
+            const tableBody = document.getElementById('tableBody');
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr><td colspan="10" class="text-center py-4 text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Unable to load records. Please check your connection.
+                        <br><button type="button" class="btn btn-sm btn-outline-primary mt-2 retry-fetch-btn">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Retry
+                        </button>
+                    </td></tr>
+                `;
+            }
+        }
+    }
+}
+
+// ==========================================
+// Dynamic Stats & Canvas Pie Chart
+// ==========================================
+// When useFiltered is true, stats and pie chart reflect filteredRecords (search/filter active)
+function updateStats(useFiltered = false) {
+    const isFiltered = currentFilter !== 'all' || searchQuery || selectedPerson !== 'all';
+    const sourceData = (useFiltered || isFiltered) ? filteredRecords : allRecords;
+    const counts = { Completed: 0, 'In Progress': 0, Pending: 0 };
+    sourceData.forEach(r => {
+        if (r['Status'] in counts) counts[r['Status']]++;
+    });
+
+    const totalEl = document.getElementById('totalCount');
+    const compEl = document.getElementById('completedCount');
+    const progEl = document.getElementById('inProgressCount');
+    const pendEl = document.getElementById('pendingCount');
+
+    if (totalEl) totalEl.innerText = sourceData.length;
+    if (compEl) compEl.innerText = counts.Completed;
+    if (progEl) progEl.innerText = counts['In Progress'];
+    if (pendEl) pendEl.innerText = counts.Pending;
+
+    const scopeBadge = document.getElementById('statusScopeBadge');
+    if (scopeBadge) {
+        if (selectedPerson !== 'all') {
+            scopeBadge.innerText = `${selectedPerson}'s Requests`;
+        } else if (currentFilter !== 'all' || searchQuery) {
+            scopeBadge.innerText = 'Filtered';
+        } else {
+            scopeBadge.innerText = 'All Requests';
+        }
+    }
+
+    drawStatusPieChart(sourceData);
+}
+
+// ==========================================
+// Team Workload: "Action Taken By" Analytics
+// ==========================================
+function getMembersList() {
+    const excluded = new Set(EXCLUDED_MEMBERS.map(m => m.toLowerCase()));
+    const set = new Set(DEFAULT_MEMBERS);
+    allRecords.forEach(r => {
+        const name = (r['Action Taken By'] || '').trim();
+        if (name && name !== 'Unknown' && name !== '-' && name !== 'N/A' && !excluded.has(name.toLowerCase())) {
+            set.add(name);
+        }
+    });
+    return Array.from(set).filter(name => !excluded.has(name.toLowerCase())).sort((a, b) => a.localeCompare(b));
+}
+
+function getThemeIndex(name, index) {
+    if (typeof index === 'number' && index >= 0) {
+        return index % 12;
+    }
+    const members = getMembersList();
+    const idx = members.findIndex(m => m.toLowerCase() === (name || '').toLowerCase());
+    if (idx >= 0) {
+        return idx % 12;
+    }
+    let hash = 0;
+    for (let i = 0; i < (name || '').length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return Math.abs(hash) % 12;
+}
+
+function renderPersonBadges() {
+    const container = document.getElementById('personBadgesContainer');
+    if (!container) return;
+
+    const members = getMembersList();
+    const teamMemberCountBadge = document.getElementById('teamMemberCountBadge');
+    if (teamMemberCountBadge) {
+        teamMemberCountBadge.innerText = `${members.length} Members`;
+    }
+
+    // Tally total requests per member across entire database (allRecords)
+    const counts = {};
+    members.forEach(name => {
+        counts[name] = 0;
+    });
+
+    allRecords.forEach(r => {
+        const name = (r['Action Taken By'] || '').trim();
+        if (name in counts) {
+            counts[name]++;
+        } else if (name && name !== 'Unknown' && name !== '-' && name !== 'N/A') {
+            counts[name] = (counts[name] || 0) + 1;
+        }
+    });
+
+    const totalDatabaseRecords = allRecords.length || 1;
+    const fragment = document.createDocumentFragment();
+
+    // 1. "All Members" Executive Master Card
+    const allChip = document.createElement('div');
+    const isAllActive = selectedPerson === 'all';
+    allChip.className = `team-member-card team-card-all ${isAllActive ? 'active' : ''}`;
+    allChip.setAttribute('data-person', 'all');
+    allChip.setAttribute('role', 'button');
+    allChip.setAttribute('tabindex', '0');
+    allChip.setAttribute('title', `Click to view all requests across all members (${allRecords.length} total requests)`);
+    allChip.innerHTML = `
+        <div class="team-card-top">
+            <div class="team-avatar team-avatar-all">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="team-info">
+                <span class="team-name">All Team Members</span>
+                <span class="team-role">${members.length} Active Members</span>
+            </div>
+            <div class="team-stat-badge">
+                <span class="team-count" id="allPersonsCount">${allRecords.length}</span>
+                <span class="team-count-unit">Total</span>
+            </div>
+        </div>
+        <div class="team-card-active-indicator">
+            <i class="bi bi-check-circle-fill"></i> Showing All Records
+        </div>
+    `;
+    fragment.appendChild(allChip);
+
+    // 2. Individual Executive Member Cards (each person gets a distinct dynamic color theme)
+    members.forEach((member, index) => {
+        const count = counts[member] || 0;
+        const initials = escapeHtml(member.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase());
+        const isSelected = selectedPerson.toLowerCase() === member.toLowerCase();
+        const isCurrentUser = !isCurrentUserAdmin() && getCurrentUserDisplayName().toLowerCase() === member.toLowerCase();
+        const themeIndex = getThemeIndex(member, index);
+
+        const card = document.createElement('div');
+        card.className = `team-member-card avatar-theme-${themeIndex} ${isSelected ? 'active' : ''}`;
+        card.setAttribute('data-person', member);
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('title', isSelected ? `${escapeHtml(member)} (${count} total requests - click to show all)` : `Click to view count & requests for ${escapeHtml(member)}`);
+
+        const youBadge = isCurrentUser
+            ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size: 0.65rem;">You</span>`
+            : '';
+
+        card.innerHTML = `
+            <div class="team-card-top">
+                <div class="team-avatar">${initials}</div>
+                <div class="team-info">
+                    <span class="team-name" title="${escapeHtml(member)}">${escapeHtml(member)}${youBadge}</span>
+                </div>
+                <div class="team-stat-badge team-stat-individual">
+                    <span class="team-count">${count}</span>
+                    <span class="team-count-unit">${count === 1 ? 'req' : 'reqs'}</span>
+                </div>
+                <div class="team-click-prompt">
+                    <span class="badge bg-body-secondary text-secondary border border-secondary-subtle rounded-pill px-2 py-1 small fw-normal">
+                        <i class="bi bi-eye me-1"></i>View
+                    </span>
+                </div>
+            </div>
+            <div class="team-card-active-indicator">
+                <i class="bi bi-check-circle-fill"></i> Showing ${count} ${count === 1 ? 'Request' : 'Requests'}
+            </div>
+        `;
+        fragment.appendChild(card);
+    });
+
+    container.innerHTML = '';
+    container.appendChild(fragment);
+
+    updatePersonChipsActiveState();
+}
+
+function updatePersonChipsActiveState() {
+    const container = document.getElementById('personBadgesContainer');
+    if (container) {
+        container.querySelectorAll('.team-member-card, .person-chip').forEach(chip => {
+            const person = chip.getAttribute('data-person');
+            if (person === 'all') {
+                chip.classList.toggle('active', selectedPerson === 'all');
+            } else {
+                const isSelected = selectedPerson.toLowerCase() === person.toLowerCase();
+                chip.classList.toggle('active', isSelected);
+                const countBadge = chip.querySelector('.team-count');
+                const count = countBadge ? countBadge.innerText : '';
+                chip.setAttribute('title', isSelected ? `${person} (${count} requests - click to show all)` : `Click to view count & requests for ${person}`);
+            }
+        });
+    }
+
+    // Toggle active filter indicators & banner
+    const clearBtn = document.getElementById('clearPersonFilterBtn');
+    const banner = document.getElementById('activePersonFilterBanner');
+    const bannerName = document.getElementById('activePersonFilterName');
+    const bannerCount = document.getElementById('activePersonFilterCount');
+
+    if (selectedPerson !== 'all') {
+        if (clearBtn) clearBtn.classList.remove('d-none');
+        if (banner) banner.classList.remove('d-none');
+        if (bannerName) bannerName.innerText = selectedPerson;
+        if (bannerCount) bannerCount.innerText = `${filteredRecords.length} requests`;
+    } else {
+        if (clearBtn) clearBtn.classList.add('d-none');
+        if (banner) banner.classList.add('d-none');
+    }
+}
+
+function selectPersonFilter(personName) {
+    if (!personName || personName === 'all' || selectedPerson.toLowerCase() === personName.toLowerCase()) {
+        selectedPerson = 'all';
+    } else {
+        selectedPerson = personName;
+    }
+    currentPage = 1;
+    applyFiltersAndRender();
+}
+
+function setupPersonFilterListeners() {
+    const container = document.getElementById('personBadgesContainer');
+    if (container) {
+        container.addEventListener('click', (e) => {
+            const chip = e.target.closest('.team-member-card, .person-chip');
+            if (chip) {
+                const person = chip.getAttribute('data-person');
+                selectPersonFilter(person);
+            }
+        });
+
+        container.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const chip = e.target.closest('.team-member-card, .person-chip');
+                if (chip) {
+                    e.preventDefault();
+                    const person = chip.getAttribute('data-person');
+                    selectPersonFilter(person);
+                }
+            }
+        });
+    }
+
+    const clearBtn = document.getElementById('clearPersonFilterBtn');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            selectPersonFilter('all');
+        });
+    }
+
+    const dismissBtn = document.getElementById('dismissPersonFilterBtn');
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+            selectPersonFilter('all');
+        });
+    }
+
+    const refreshBtn = document.getElementById('refreshDataBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            clearCache();
+            const icon = refreshBtn.querySelector('i');
+            if (icon) icon.classList.add('spin-animation');
+            fetchAndRenderRecords(false).finally(() => {
+                if (icon) icon.classList.remove('spin-animation');
+                showToast('Records refreshed from database!', 'success');
+            });
+        });
+    }
+}
+
+function drawStatusPieChart(sourceData) {
+    const canvas = document.getElementById('statusPieChart');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Use provided data or fall back to allRecords
+    const data = sourceData || allRecords;
+
+    const dpr = window.devicePixelRatio || 1;
+    const displaySize = 130;
+
+    if (canvas.width !== displaySize * dpr || canvas.height !== displaySize * dpr) {
+        canvas.width = displaySize * dpr;
+        canvas.height = displaySize * dpr;
+        canvas.style.width = displaySize + 'px';
+        canvas.style.height = displaySize + 'px';
+    }
+
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, displaySize, displaySize);
+
+    const counts = { Completed: 0, 'In Progress': 0, Pending: 0 };
+    data.forEach(r => {
+        if (r['Status'] in counts) counts[r['Status']]++;
+    });
+
+    const total = data.length;
+    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
+    const centerX = displaySize / 2;
+    const centerY = displaySize / 2;
+    const radius = 54;
+    const innerRadius = 38;
+
+    if (total === 0) {
+        // Draw subtle ring for empty state
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, (radius + innerRadius) / 2, 0, 2 * Math.PI);
+        ctx.strokeStyle = isDark ? '#30363d' : '#e9ecef';
+        ctx.lineWidth = radius - innerRadius;
+        ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#8b949e' : '#adb5bd';
+        ctx.font = '600 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('No Data', centerX, centerY);
+        ctx.restore();
+        return;
+    }
+
+    const segments = [
+        { label: 'Completed', count: counts.Completed, color: isDark ? '#20c997' : '#198754' },
+        { label: 'In Progress', count: counts['In Progress'], color: isDark ? '#38bdf8' : '#0d6efd' },
+        { label: 'Pending', count: counts.Pending, color: isDark ? '#f87171' : '#dc3545' }
+    ];
+
+    let startAngle = -Math.PI / 2;
+
+    segments.forEach(segment => {
+        if (segment.count <= 0) return;
+        const sliceAngle = (segment.count / total) * 2 * Math.PI;
+        const endAngle = startAngle + sliceAngle;
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.arc(centerX, centerY, innerRadius, endAngle, startAngle, true);
+        ctx.closePath();
+
+        ctx.fillStyle = segment.color;
+        ctx.fill();
+
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = isDark ? '#212529' : '#ffffff';
+        ctx.stroke();
+
+        startAngle = endAngle;
+    });
+
+    // Donut Center Text
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = isDark ? '#f0f6fc' : '#212529';
+    ctx.font = 'bold 18px Inter, system-ui, sans-serif';
+    ctx.fillText(total.toString(), centerX, centerY - 6);
+
+    ctx.fillStyle = isDark ? '#8b949e' : '#6c757d';
+    ctx.font = '600 9px Inter, system-ui, sans-serif';
+    ctx.fillText('TOTAL', centerX, centerY + 11);
+
+    ctx.restore();
+}
+
+// ==========================================
+// Filtering, Searching, & Rendering
+// ==========================================
+function applyFiltersAndRender() {
+    let result = [...allRecords];
+
+    // 1. Status Filter
+    if (currentFilter !== 'all') {
+        result = result.filter(r => r['Status'] === currentFilter);
+    }
+
+    // 2. Person Filter (Action Taken By)
+    if (selectedPerson !== 'all') {
+        const target = selectedPerson.trim().toLowerCase();
+        result = result.filter(r => {
+            const actionBy = (r['Action Taken By'] || '').trim().toLowerCase();
+            return actionBy === target;
+        });
+    }
+
+    // 3. Search Query Filter
+    if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        result = result.filter(r => {
+            const rowString = Object.values(r).join(' ').toLowerCase();
+            return rowString.includes(query);
+        });
+    }
+
+    filteredRecords = result;
+
+    const maxPage = Math.ceil(filteredRecords.length / recordsPerPage) || 1;
+    if (currentPage > maxPage) {
+        currentPage = 1;
+    }
+
+    // Update stats, pie chart, person chips state
+    const isFiltered = currentFilter !== 'all' || searchQuery || selectedPerson !== 'all';
+    updateStats(!!isFiltered);
+    updatePersonChipsActiveState();
+
+    renderTable();
+    renderPagination();
+}
+
+// XSS Sanitizer: Pure string-based HTML entity encoding (no DOM allocation)
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderTable() {
+    const tableBody = document.getElementById('tableBody');
+    if (!tableBody) return;
+    tableBody.innerHTML = '';
+
+    if (filteredRecords.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">No records found matching your criteria.</td></tr>`;
+        return;
+    }
+
+    const startIndex = (currentPage - 1) * recordsPerPage;
+    const endIndex = startIndex + recordsPerPage;
+    const paginatedData = filteredRecords.slice(startIndex, endIndex);
+
+    // High performance DOM batch insertion via DocumentFragment
+    const fragment = document.createDocumentFragment();
+
+    paginatedData.forEach((row, index) => {
+        let reqDate = row['Request Date'] || 'N/A';
+        if (reqDate && reqDate.includes('-')) {
+            const dateObj = new Date(reqDate);
+            if (!isNaN(dateObj.getTime())) {
+                reqDate = dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+        }
+
+        const rawActionBy = row['Action Taken By'] || 'Unknown';
+        const actionBy = escapeHtml(rawActionBy);
+        const initials = escapeHtml(rawActionBy.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase());
+
+        const rawProblem = row['Problem Statement / Objective'] || 'N/A';
+        const problem = escapeHtml(rawProblem);
+        const shortProblem = escapeHtml(rawProblem.length > 30 ? rawProblem.substring(0, 30) + '...' : rawProblem);
+
+        const rawId = row['Reference Number/Ticket Number'] || '';
+        const displayId = escapeHtml(rawId ? rawId : 'N/A');
+
+        const receivedCount = row['Received Count'] || '-';
+        const formattedCount = escapeHtml(
+            (receivedCount !== '-' && !isNaN(receivedCount) && String(receivedCount).trim() !== '')
+                ? Number(receivedCount).toLocaleString()
+                : String(receivedCount)
+        );
+
+        const status = row['Status'] || 'Pending';
+        let statusBadge = '';
+        if (status === 'Completed') {
+            statusBadge = `<span class="badge bg-success-subtle text-success border border-success px-2 py-1">Completed</span>`;
+        } else if (status === 'In Progress') {
+            statusBadge = `<span class="badge bg-primary-subtle text-primary border border-primary px-2 py-1">In Progress</span>`;
+        } else {
+            statusBadge = `<span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">Pending</span>`;
+        }
+
+        const isOwner = canEditRecord(row);
+        const editAction = rawId
+            ? (isOwner
+                ? `<a href="/index?edit=${encodeURIComponent(rawId)}" class="text-primary fw-semibold text-decoration-none action-btn"><i class="bi bi-pencil-square me-1"></i>Edit</a>`
+                : `<a href="/index?edit=${encodeURIComponent(rawId)}&readonly=true" class="text-secondary fw-semibold text-decoration-none action-btn"><i class="bi bi-eye me-1"></i>View</a>`)
+            : `<button type="button" class="btn btn-link p-0 text-muted fw-semibold text-decoration-none missing-id-btn">Edit</button>`;
+
+        const department = escapeHtml(row['Requested Department'] || 'N/A');
+        const letterRef = escapeHtml(row['Letter / Email Reference'] || '-');
+        const sharedMode = escapeHtml(row['Result Shared Mode'] || '-');
+
+        const tr = document.createElement('tr');
+        tr.className = 'animate-row';
+        tr.style.animationDelay = `${Math.min(index * 0.05, 0.4)}s`;
+
+        tr.innerHTML = `
+            <td class="px-4 ${rawId ? 'text-primary' : 'text-muted'} fw-semibold">${displayId}</td>
+            <td class="fw-semibold">${department}</td>
+            <td>${reqDate}</td>
+            <td class="text-muted">${letterRef}</td>
+            <td class="action-by-cell" data-person="${rawActionBy}" title="Click to filter by ${actionBy}">
+                <span class="team-avatar-mini avatar-theme-${getThemeIndex(rawActionBy)} me-2">${initials}</span>
+                <span class="action-by-name fw-medium">${actionBy}</span>
+            </td>
+            <td class="text-truncate" style="max-width: 200px;" title="${problem}">${shortProblem}</td>
+            <td class="text-muted">${formattedCount}</td>
+            <td class="text-muted">${sharedMode}</td>
+            <td>${statusBadge}</td>
+            <td class="text-end px-4">${editAction}</td>
+        `;
+        fragment.appendChild(tr);
+    });
+
+    tableBody.appendChild(fragment);
+}
+
+// Table Event Delegation (CSP Safe: no inline onclick handlers)
+function setupTableDelegation() {
+    const tableBody = document.getElementById('tableBody');
+    if (!tableBody) return;
+
+    tableBody.addEventListener('click', (e) => {
+        const retryBtn = e.target.closest('.retry-fetch-btn');
+        if (retryBtn) {
+            e.preventDefault();
+            loadFromCacheOrFetch();
+            return;
+        }
+
+        const missingIdBtn = e.target.closest('.missing-id-btn');
+        if (missingIdBtn) {
+            e.preventDefault();
+            showToast('Cannot edit: Missing Reference Number.', 'warning');
+            return;
+        }
+
+        const actionByCell = e.target.closest('.action-by-cell');
+        if (actionByCell) {
+            e.preventDefault();
+            const person = actionByCell.getAttribute('data-person');
+            if (person && person !== 'Unknown' && person !== 'N/A') {
+                selectPersonFilter(person);
+            }
+            return;
+        }
+    });
+}
+
+// ==========================================
+// UI Controls (Filters, Badges, Search, Pagination)
+// ==========================================
+function setupFilters() {
+    const filterGroup = document.getElementById('filterGroup');
+    if (!filterGroup) return;
+
+    filterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (btn) {
+            filterGroup.querySelectorAll('button').forEach(b => {
+                b.classList.remove('active', 'fw-semibold');
+            });
+            btn.classList.add('active', 'fw-semibold');
+
+            currentFilter = btn.getAttribute('data-filter') || 'all';
+            currentPage = 1;
+            applyFiltersAndRender();
+        }
+    });
+}
+
+// Interactive Dynamic Stats Badges: Clicking a badge filters table
+function setupBadgeFilters() {
+    document.querySelectorAll('.stat-badge[data-filter]').forEach(badge => {
+        badge.style.cursor = 'pointer';
+        badge.addEventListener('click', () => {
+            const filterValue = badge.getAttribute('data-filter');
+            if (!filterValue) return;
+
+            // Sync with filterGroup buttons
+            const filterGroup = document.getElementById('filterGroup');
+            if (filterGroup) {
+                const targetBtn = filterGroup.querySelector(`button[data-filter="${filterValue}"]`);
+                if (targetBtn) {
+                    targetBtn.click();
+                    return;
+                }
+            }
+
+            currentFilter = filterValue;
+            currentPage = 1;
+            applyFiltersAndRender();
+        });
+    });
+}
+
+function setupSearch() {
+    const searchInput = document.getElementById('searchInput');
+    if (!searchInput) return;
+
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            searchQuery = e.target.value.trim();
+            currentPage = 1;
+            applyFiltersAndRender();
+        }, 300);
+    });
+}
+
+function renderPagination() {
+    const paginationText = document.getElementById('paginationText');
+    const paginationControls = document.getElementById('paginationControls');
+    if (!paginationText || !paginationControls) return;
+
+    const totalFiltered = filteredRecords.length;
+    const totalPages = Math.ceil(totalFiltered / recordsPerPage) || 1;
+
+    const startIndex = (currentPage - 1) * recordsPerPage;
+    const endIndex = Math.min(startIndex + recordsPerPage, totalFiltered);
+
+    if (totalFiltered === 0) {
+        paginationText.innerText = 'Showing 0 to 0 of 0 requests';
+        paginationControls.innerHTML = '';
+        return;
+    }
+
+    paginationText.innerText = `Showing ${startIndex + 1} to ${endIndex} of ${totalFiltered} requests`;
+
+    let html = '';
+    html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a></li>`;
+
+    const getPageNumbers = (current, total) => {
+        if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+        const pages = [1];
+        let start = Math.max(2, current - 1);
+        let end = Math.min(total - 1, current + 1);
+        if (current <= 3) { start = 2; end = 4; }
+        if (current >= total - 2) { start = total - 3; end = total - 1; }
+        if (start > 2) pages.push('...');
+        for (let i = start; i <= end; i++) pages.push(i);
+        if (end < total - 1) pages.push('...');
+        pages.push(total);
+        return pages;
+    };
+
+    getPageNumbers(currentPage, totalPages).forEach(p => {
+        if (p === '...') {
+            html += `<li class="page-item disabled"><span class="page-link">&hellip;</span></li>`;
+        } else {
+            html += `<li class="page-item ${currentPage === p ? 'active' : ''}"><a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+        }
+    });
+
+    html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage + 1}">Next</a></li>`;
+
+    paginationControls.innerHTML = html;
+
+    paginationControls.querySelectorAll('.page-link').forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = parseInt(e.currentTarget.getAttribute('data-page'), 10);
+            if (page >= 1 && page <= totalPages && page !== currentPage) {
+                currentPage = page;
+                applyFiltersAndRender();
+            }
+        });
+    });
+}
+
+// ==========================================
+// Form Logic (Create & Edit Mode)
+// ==========================================
+function lockActionTakenByField(form, value) {
+    const select = form.elements['Action Taken By'];
+    if (!select) return;
+    if (value) {
+        const hasOption = Array.from(select.options).some(opt => opt.value.toLowerCase() === value.toLowerCase());
+        if (!hasOption) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            select.appendChild(opt);
+        }
+        select.value = Array.from(select.options).find(opt => opt.value.toLowerCase() === value.toLowerCase())?.value || value;
+    }
+    select.disabled = true;
+
+    let hiddenOwner = form.querySelector('input[type="hidden"][name="Action Taken By"]');
+    if (!hiddenOwner) {
+        hiddenOwner = document.createElement('input');
+        hiddenOwner.type = 'hidden';
+        hiddenOwner.name = 'Action Taken By';
+        form.appendChild(hiddenOwner);
+    }
+    hiddenOwner.value = select.value;
+}
+
+function applyReadOnlyMode(form, ownerName) {
+    const titleEl = document.getElementById('formTitle');
+    const subTitleEl = document.getElementById('formSubtitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    if (titleEl) titleEl.innerText = 'View Data Request (Read-Only)';
+    if (subTitleEl) subTitleEl.innerText = 'You have view-only access to this request.';
+    if (submitBtn) submitBtn.classList.add('d-none');
+    if (clearBtn) clearBtn.classList.add('d-none');
+
+    // Freeze all form controls
+    Array.from(form.elements).forEach(el => {
+        if (el.tagName !== 'A') {
+            el.disabled = true;
+        }
+    });
+
+    // Show read-only banner at top of form
+    if (!document.getElementById('readOnlyBanner')) {
+        const banner = document.createElement('div');
+        banner.id = 'readOnlyBanner';
+        banner.className = 'alert alert-warning d-flex align-items-center gap-2 mb-4';
+        banner.setAttribute('role', 'alert');
+        banner.innerHTML = `<i class="bi bi-lock-fill fs-5"></i><div><strong>View Only Mode:</strong> This record belongs to <strong>${escapeHtml(ownerName || 'another user')}</strong>. All fields are locked because only the record owner or an administrator can modify it.</div>`;
+        form.prepend(banner);
+    }
+}
+
+function setupFormLogic(form) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const editId = urlParams.get('edit');
+    const submitBtn = document.getElementById('submitBtn');
+    const refNumberInput = document.getElementById('refNumberInput');
+    const overlay = document.getElementById('formLoadingOverlay');
+    const cancelBtn = document.getElementById('cancelLoadBtn');
+
+    if (editId && editId !== 'undefined' && editId !== 'N/A') {
+        const titleEl = document.getElementById('formTitle');
+        const subTitleEl = document.getElementById('formSubtitle');
+        if (titleEl) titleEl.innerText = 'Edit Data Request';
+        if (subTitleEl) subTitleEl.innerText = 'Update the fields below to modify the request in the registry.';
+        if (submitBtn) submitBtn.innerHTML = '<i class="bi bi-save me-2"></i> Update Request';
+        if (refNumberInput) refNumberInput.value = editId;
+
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'originalId';
+        hiddenInput.value = editId;
+        form.appendChild(hiddenInput);
+
+        if (overlay) {
+            overlay.classList.remove('d-none');
+            overlay.style.display = 'flex';
+        }
+
+        const cancelTimer = setTimeout(() => {
+            if (cancelBtn) cancelBtn.classList.remove('d-none');
+        }, 6000);
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', () => {
+                window.location.replace('/form');
+            });
+        }
+
+        const finishLoading = (record) => {
+            if (record) {
+                populateForm(form, record);
+                if (!canEditRecord(record)) {
+                    applyReadOnlyMode(form, record['Action Taken By']);
+                } else if (!isCurrentUserAdmin()) {
+                    lockActionTakenByField(form, record['Action Taken By']);
+                }
+            }
+            clearTimeout(cancelTimer);
+            if (overlay) {
+                overlay.style.transition = 'opacity 0.3s ease';
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.classList.add('d-none');
+                    overlay.style.display = 'none';
+                    overlay.style.opacity = '1';
+                }, 300);
+            }
+        };
+
+        // Cache first
+        const cached = getFromCache();
+        if (cached) {
+            const record = cached.find(r => String(r['Reference Number/Ticket Number']) === String(editId));
+            if (record) {
+                setTimeout(() => finishLoading(record), 200);
+            }
+        }
+
+        // Fetch single record
+        fetchWithRetry(scriptURL + '?action=get_one&id=' + encodeURIComponent(editId), {}, 3, 500)
+            .then(record => {
+                if (record && !record.error) {
+                    if (overlay && !overlay.classList.contains('d-none')) {
+                        finishLoading(record);
+                    }
+                } else {
+                    showToast('Record not found in database!', 'error');
+                    setTimeout(() => window.location.replace('/form'), 1500);
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching record for edit:', err);
+                if (overlay && !overlay.classList.contains('d-none')) {
+                    showToast('Failed to load record. Please try again.', 'error');
+                    setTimeout(() => window.location.replace('/form'), 1500);
+                }
+            });
+    } else {
+        if (refNumberInput) {
+            refNumberInput.value = '';
+            refNumberInput.placeholder = 'Auto-generated on save';
+        }
+        if (!isCurrentUserAdmin()) {
+            lockActionTakenByField(form, getCurrentUserDisplayName());
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Submit';
+        if (submitBtn) {
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Saving...';
+            submitBtn.disabled = true;
+        }
+
+        const formData = new FormData(form);
+        const urlEncodedData = new URLSearchParams(formData);
+        const actionType = urlEncodedData.has('originalId') ? 'update' : 'add';
+        urlEncodedData.append('action', actionType);
+        urlEncodedData.append('Logged In User', sessionStorage.getItem('ops_portal_user') || 'Unknown');
+
+        try {
+            const response = await fetch(scriptURL, {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + (sessionStorage.getItem('ops_portal_token') || '')
+                },
+                body: urlEncodedData
+            });
+
+            if (response.status === 401) {
+                sessionStorage.removeItem('ops_portal_token');
+                sessionStorage.removeItem('ops_portal_user');
+                sessionStorage.removeItem('ops_portal_role');
+                sessionStorage.removeItem('ops_portal_display_name');
+                sessionStorage.removeItem(CACHE_KEY);
+                showToast('Session expired. Redirecting to login...', 'warning');
+                setTimeout(() => window.location.replace('/login?timeout=true'), 1500);
+                return;
+            }
+
+            const result = await response.json();
+
+            if (result && result.result === 'success') {
+                clearCache();
+                const msg = actionType === 'add'
+                    ? `Request submitted successfully! Generated ID: ${result.id}`
+                    : 'Request updated successfully!';
+                showToast(msg, 'success');
+                setTimeout(() => window.location.replace('/form'), 1000);
+            } else {
+                showToast('Error: ' + (result?.error || 'Failed to save record.'), 'error');
+            }
+        } catch (error) {
+            console.error('Submit error:', error);
+            showToast('Network error. Please check your connection.', 'error');
+        } finally {
+            if (submitBtn) {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+            }
+        }
+    });
+
+    const clearBtn = document.getElementById('clearBtn');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            form.reset();
+            if (editId && editId !== 'undefined' && editId !== 'N/A' && refNumberInput) {
+                refNumberInput.value = editId;
+            }
+            if (!isCurrentUserAdmin()) {
+                lockActionTakenByField(form, getCurrentUserDisplayName());
+            }
+        });
+    }
+}
+
+function populateForm(form, record) {
+    const fieldsToFill = [
+        'Requested Department', 'Request Date', 'Letter / Email Reference',
+        'Action Taken By', 'Problem Statement / Objective', 'Datasets Used',
+        'Date for Data Dump', 'Received Count', 'Result Shared Mode', 'Analysis Outcome',
+        'Status', 'Savings'
+    ];
+
+    fieldsToFill.forEach(field => {
+        const input = form.elements[field];
+        if (input && record[field] !== undefined && record[field] !== null) {
+            if (input.type === 'date') {
+                input.value = formatDateForInput(record[field]);
+            } else {
+                input.value = record[field];
+            }
+        }
+    });
+}
+
+function formatDateForInput(dateStr) {
+    if (!dateStr) return '';
+    const str = String(dateStr).trim();
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        return str;
+    }
+
+    const d = new Date(str);
+    if (isNaN(d.getTime())) return '';
+
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// ==========================================
+// CSV Export with Formula Injection Guard
+// ==========================================
+function formatValueForCSV(key, value) {
+    if (value === null || value === undefined) return '';
+    let strValue = String(value);
+
+    // Prevent CSV formula injection in spreadsheet applications
+    if (/^[=+\-@\t\r]/.test(strValue)) {
+        strValue = "'" + strValue;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(strValue)) {
+        const d = new Date(strValue);
+        if (isNaN(d.getTime())) return strValue;
+
+        // Use IST (Asia/Kolkata) for all date-time formatting in CSV
+        const istOptions = { timeZone: 'Asia/Kolkata' };
+        const day = String(d.toLocaleString('en-US', { ...istOptions, day: '2-digit' })).padStart(2, '0');
+        const month = String(d.toLocaleString('en-US', { ...istOptions, month: '2-digit' })).padStart(2, '0');
+        const year = d.toLocaleString('en-US', { ...istOptions, year: 'numeric' });
+
+        if (key === 'Timestamp') {
+            // Format timestamp in IST 12-hour format
+            const istFormatted = d.toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: true
+            });
+            return istFormatted;
+        }
+        return `${day}-${month}-${year}`;
+    }
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(strValue)) {
+        const parts = strValue.split('-');
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    return strValue;
+}
+
+function setupDownloadButton() {
+    const downloadBtn = document.getElementById('downloadBtn');
+    if (!downloadBtn) return;
+
+    downloadBtn.addEventListener('click', () => {
+        if (allRecords.length === 0) {
+            showToast('No data available to download.', 'warning');
+            return;
+        }
+
+        const allHeaders = Object.keys(allRecords[0]);
+        const headers = allHeaders.filter(h => h !== 'Timestamp');
+
+        const csvRows = [];
+        csvRows.push(headers.map(header => `"${header}"`).join(','));
+
+        allRecords.forEach(record => {
+            const values = headers.map(header => {
+                let val = record[header] || '';
+                val = formatValueForCSV(header, val);
+                val = String(val).replaceAll('"', '""');
+                return `"${val}"`;
+            });
+            csvRows.push(values.join(','));
+        });
+
+        const csvString = '\uFEFF' + csvRows.join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        const date = new Date();
+        const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+        link.setAttribute('href', url);
+        link.setAttribute('download', `Data_Purity_Records_${dateString}.csv`);
+        link.style.visibility = 'hidden';
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+        showToast('Download started successfully!', 'success');
+    });
+}

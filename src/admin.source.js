@@ -394,6 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     startISTClock();
 
+    const navAvatar = document.getElementById('navProfileAvatar');
+    const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
+    if (navAvatar && avatarData && avatarData.startsWith('data:image/')) {
+        navAvatar.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
+    }
+
     const displayName = sessionStorage.getItem('ops_portal_display_name') || sessionStorage.getItem('ops_portal_user') || 'Administrator';
     const userDisplay = document.getElementById('currentUserDisplay');
     if (userDisplay) {

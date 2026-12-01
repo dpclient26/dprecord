@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS users (
     display_name  TEXT    NOT NULL,                -- AES-256-GCM encrypted display name
     role          TEXT    NOT NULL DEFAULT 'user', -- 'admin' or 'user'
     status        TEXT    NOT NULL DEFAULT 'active', -- 'active' or 'inactive'
+    avatar        TEXT,                            -- Optional compressed profile photo (data URL)
     created_at    TEXT    NOT NULL,
     updated_at    TEXT    NOT NULL
 );
