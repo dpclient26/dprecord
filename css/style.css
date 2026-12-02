@@ -797,6 +797,7 @@ h4 {
     height: 38px;
     min-width: 38px;
     border-radius: 10px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -818,6 +819,7 @@ h4 {
     height: 26px;
     min-width: 26px;
     border-radius: 7px;
+    overflow: hidden;
     font-size: 0.72rem;
     font-weight: 700;
     background-color: var(--chip-avatar-bg, #e0f2fe);

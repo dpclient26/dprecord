@@ -13,6 +13,7 @@ const recordsPerPage = 10;
 let currentFilter = 'all';
 let selectedPerson = 'all';
 let searchQuery = '';
+let memberAvatars = {};
 
 const DEFAULT_MEMBERS = [
     'Akash Karmegam',
@@ -310,6 +311,16 @@ function setupChangePasswordModal() {
             if (Object.prototype.hasOwnProperty.call(data, 'avatar')) {
                 sessionStorage.setItem('ops_portal_avatar', data.avatar || '');
                 renderNavbarAvatar();
+                const ownerKey = getCurrentUserDisplayName().toLowerCase();
+                if (ownerKey) {
+                    if (data.avatar) {
+                        memberAvatars[ownerKey] = data.avatar;
+                    } else {
+                        delete memberAvatars[ownerKey];
+                    }
+                    if (document.getElementById('personBadgesContainer')) renderPersonBadges();
+                    if (document.getElementById('tableBody')) renderTable();
+                }
             }
             showToast(data.message || 'Account settings updated!', 'success');
             bootstrap.Modal.getOrCreateInstance(modalEl).hide();
@@ -416,6 +427,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tableBody = document.getElementById('tableBody');
     if (tableBody) {
+        fetchMemberAvatars();
         loadFromCacheOrFetch();
         setupFilters();
         setupBadgeFilters();
@@ -583,6 +595,31 @@ async function fetchAndRenderRecords(isBackgroundRefresh = false) {
 }
 
 // ==========================================
+// Member Avatars (Team Summary & Table)
+// ==========================================
+async function fetchMemberAvatars() {
+    try {
+        const data = await fetchWithRetry(scriptURL + '?action=avatars', {}, 2, 400);
+        if (data && data.avatars && typeof data.avatars === 'object') {
+            memberAvatars = data.avatars;
+            if (document.getElementById('personBadgesContainer')) renderPersonBadges();
+            if (document.getElementById('tableBody') && allRecords.length > 0) renderTable();
+        }
+    } catch (err) {
+        console.warn('Could not load member avatars:', err);
+    }
+}
+
+function renderAvatarContent(name, initials) {
+    const key = (name || '').trim().toLowerCase();
+    const avatarUrl = memberAvatars[key];
+    if (avatarUrl && avatarUrl.startsWith('data:image/')) {
+        return `<img src="${avatarUrl}" alt="${escapeHtml(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
+    }
+    return initials;
+}
+
+// ==========================================
 // Dynamic Stats & Canvas Pie Chart
 // ==========================================
 // When useFiltered is true, stats and pie chart reflect filteredRecords (search/filter active)
@@ -726,7 +763,7 @@ function renderPersonBadges() {
 
         card.innerHTML = `
             <div class="team-card-top">
-                <div class="team-avatar">${initials}</div>
+                <div class="team-avatar">${renderAvatarContent(member, initials)}</div>
                 <div class="team-info">
                     <span class="team-name" title="${escapeHtml(member)}">${escapeHtml(member)}${youBadge}</span>
                 </div>
@@ -840,7 +877,7 @@ function setupPersonFilterListeners() {
             clearCache();
             const icon = refreshBtn.querySelector('i');
             if (icon) icon.classList.add('spin-animation');
-            fetchAndRenderRecords(false).finally(() => {
+            Promise.all([fetchMemberAvatars(), fetchAndRenderRecords(false)]).finally(() => {
                 if (icon) icon.classList.remove('spin-animation');
                 showToast('Records refreshed from database!', 'success');
             });
@@ -1076,7 +1113,7 @@ function renderTable() {
             <td>${reqDate}</td>
             <td class="text-muted">${letterRef}</td>
             <td class="action-by-cell" data-person="${rawActionBy}" title="Click to filter by ${actionBy}">
-                <span class="team-avatar-mini avatar-theme-${getThemeIndex(rawActionBy)} me-2">${initials}</span>
+                <span class="team-avatar-mini avatar-theme-${getThemeIndex(rawActionBy)} me-2">${renderAvatarContent(rawActionBy, initials)}</span>
                 <span class="action-by-name fw-medium">${actionBy}</span>
             </td>
             <td class="text-truncate" style="max-width: 200px;" title="${problem}">${shortProblem}</td>

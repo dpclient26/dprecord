@@ -1,5 +1,7 @@
 import {
     verifyToken,
+    decryptText,
+    ensureRbacSchema,
     toIST,
     nowIST,
     getClientIP,
@@ -57,6 +59,29 @@ export async function onRequest(context) {
     const clientIP = getClientIP(request);
 
     try {
+        // ================================
+        // GET: Fetch active member avatars map (keyed by lowercase display_name)
+        // ================================
+        if (request.method === 'GET' && action === 'avatars') {
+            const avatars = {};
+            try {
+                await ensureRbacSchema(env.DB);
+                const { results } = await env.DB.prepare(
+                    "SELECT display_name, avatar FROM users WHERE status = 'active' AND avatar IS NOT NULL AND avatar != ''"
+                ).all();
+                const secret = env.AUTH_SECRET || '';
+                for (const row of (results || [])) {
+                    const name = (await decryptText(row.display_name, secret)).trim().toLowerCase();
+                    if (name && row.avatar && String(row.avatar).startsWith('data:image/')) {
+                        avatars[name] = row.avatar;
+                    }
+                }
+            } catch (err) {
+                console.warn('Avatars fetch skipped:', err.message);
+            }
+            return secureJson({ avatars });
+        }
+
         // ================================
         // GET: Fetch all records
         // ================================
