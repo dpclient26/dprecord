@@ -1385,3 +1385,97 @@ h4 {
         padding: 1rem !important;
     }
 }
+
+/* ==========================================
+   Modern Light Mode Section Colors & Depth
+   (Scoped strictly to light theme; dark mode untouched)
+   ========================================== */
+[data-bs-theme="light"] body.bg-body-tertiary {
+    background-color: #f1f5f9 !important;
+}
+
+[data-bs-theme="light"] .navbar {
+    background-color: #ffffff !important;
+    border-bottom-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Greeting & IST Clock Bar */
+[data-bs-theme="light"] .navbar + .bg-body.border-bottom {
+    background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 50%, #eef2ff 100%) !important;
+    border-bottom-color: #dbeafe !important;
+}
+
+/* Analytics Dashboard Card & Sub-sections */
+[data-bs-theme="light"] .analytics-dashboard-card {
+    background-color: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #3b82f6 !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+[data-bs-theme="light"] .status-analysis-col {
+    background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    border: 1px solid #e0e7ff;
+}
+
+[data-bs-theme="light"] .team-workload-col {
+    background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    border: 1px solid #e0f2fe;
+}
+
+@media (min-width: 992px) {
+    [data-bs-theme="light"] .analytics-dashboard-card .row {
+        --bs-gutter-x: 1rem;
+    }
+
+    [data-bs-theme="light"] .border-start-lg {
+        border-left: 1px solid #e0f2fe !important;
+        padding-left: 1.15rem !important;
+    }
+}
+
+/* Search & Filter Toolbar */
+[data-bs-theme="light"] .toolbar-wrapper {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-bs-theme="light"] .filter-group {
+    background-color: #e2e8f0;
+}
+
+[data-bs-theme="light"] .filter-group .btn-filter.active {
+    background-color: #ffffff;
+    color: #1d4ed8;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+/* Records & Admin Table */
+[data-bs-theme="light"] .table-header-custom th {
+    background-color: #eef2ff !important;
+    color: #334155 !important;
+    border-bottom: 2px solid #c7d2fe !important;
+}
+
+[data-bs-theme="light"] .table-hover tbody tr:hover {
+    background-color: #f8faff !important;
+}
+
+/* Form Card & Login Card Accent */
+[data-bs-theme="light"] .card.shadow-sm {
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #2563eb !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Footer */
+[data-bs-theme="light"] footer.bg-body {
+    background-color: #f8fafc !important;
+    border-top-color: #e2e8f0 !important;
+}
