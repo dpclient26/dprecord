@@ -1437,15 +1437,17 @@ h4 {
 }
 
 [data-bs-theme="light"] .navbar #logoutBtn {
-    color: #fecaca;
-    border-color: rgba(248, 113, 113, 0.6);
-    background-color: rgba(220, 38, 38, 0.18);
+    color: #ffffff;
+    border-color: #ef4444;
+    background-color: #ef4444;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
 }
 
 [data-bs-theme="light"] .navbar #logoutBtn:hover {
     color: #ffffff;
     background-color: #dc2626;
     border-color: #dc2626;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.45);
 }
 
 /* Greeting & IST Clock Bar */
