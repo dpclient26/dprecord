@@ -46,11 +46,11 @@ function logout() {
 }
 
 // ==========================================
-// 4. Inactivity Auto-Logout Timer (3 Minutes)
-// Automatically logs the user out after 3 minutes
+// 4. Inactivity Auto-Logout Timer (7 Minutes)
+// Automatically logs the user out after 7 minutes
 // of no mouse, keyboard, scroll, or touch activity.
 // ==========================================
-const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes
+const INACTIVITY_TIMEOUT_MS = 7 * 60 * 1000; // 7 minutes
 let _inactivityTimer = null;
 let _lastActivityThrottle = 0;
 
