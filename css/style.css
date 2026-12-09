@@ -120,12 +120,24 @@ h4 {
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(12px);
     }
 
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes cardPopIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
     }
 }
 
@@ -154,11 +166,11 @@ h4 {
 }
 
 .fade-in {
-    animation: fadeIn 0.5s ease-out forwards;
+    animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-row {
-    animation: fadeIn 0.35s ease-out forwards;
+    animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     opacity: 0;
 }
 
@@ -181,12 +193,16 @@ h4 {
    Button Hover Effects
    ========================================== */
 .btn {
-    transition: all 0.25s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.98);
 }
 
 /* Ensure submit button is always clickable and on top */
@@ -1555,4 +1571,182 @@ h4 {
 [data-bs-theme="light"] footer.bg-body {
     background-color: #e2e8f0 !important;
     border-top: 1px solid #cbd5e1 !important;
+}
+
+/* ==========================================
+   Global UI/UX Polish, Alignment & Smooth Transitions
+   ========================================== */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Navbar Brand, Links & Action Controls Alignment */
+.navbar .container-fluid {
+    min-height: 44px;
+}
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    line-height: 1.2;
+}
+
+.navbar-brand img {
+    display: block;
+    max-height: 36px;
+    width: auto !important;
+    height: auto !important;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navbar-brand:hover img {
+    transform: scale(1.06);
+}
+
+.navbar .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem !important;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+#changePasswordBtn,
+#themeToggle {
+    width: 34px;
+    height: 34px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+
+#logoutBtn {
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+}
+
+#navProfileAvatar {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+#navProfileAvatar:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55);
+}
+
+/* Greeting & IST Clock Bar Alignment */
+.navbar + .bg-body.border-bottom {
+    min-height: 38px;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+/* Card & Section Entrance Animations */
+.analytics-dashboard-card,
+.login-card {
+    animation: cardPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toolbar-wrapper {
+    animation: fadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s backwards;
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* Equal-Height Team Cards & Smooth Active Transitions */
+.team-member-card,
+.person-chip {
+    height: 100%;
+}
+
+.team-member-card:hover,
+.person-chip:hover {
+    transform: translateY(-3px);
+}
+
+.team-member-card .team-card-active-indicator {
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* Toolbar Search & Filter Responsive Alignment */
+@media (min-width: 769px) {
+    .toolbar-wrapper .input-group {
+        flex: 1 1 280px;
+        max-width: 480px;
+    }
+}
+
+.toolbar-wrapper > .d-flex {
+    align-items: center;
+}
+
+.filter-group .btn-filter {
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 6px !important;
+}
+
+/* Smooth Table & Pagination Interactions */
+.table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+.page-link {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.page-link:hover {
+    transform: translateY(-1px);
+}
+
+/* Smooth Modal & Tab Transitions */
+.modal.fade .modal-dialog {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transform: translateY(14px) scale(0.97);
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.modal-content {
+    border-radius: 14px;
+    border: 1px solid var(--dp-border-color, #dee2e6);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+}
+
+.tab-pane.fade {
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.tab-pane.fade:not(.show) {
+    transform: translateY(4px);
+}
+
+.tab-pane.fade.show {
+    transform: translateY(0);
+}
+
+/* Accessible Reduced-Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
