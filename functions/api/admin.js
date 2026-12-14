@@ -1,5 +1,6 @@
 import {
-    verifyToken,
+    resolveSession,
+    isSameOrigin,
     hashPassword,
     hashIdentifier,
     encryptText,
@@ -22,15 +23,13 @@ export async function onRequest(context) {
 
     // CSRF check for POST
     if (request.method === 'POST') {
-        const origin = request.headers.get('Origin');
-        if (!origin || new URL(origin).host !== url.host) {
+        if (!isSameOrigin(request)) {
             return secureJson({ error: 'Forbidden.' }, 403);
         }
     }
 
-    // Verify encrypted token & enforce admin role
-    const authHeader = request.headers.get('Authorization');
-    const tokenPayload = await verifyToken(authHeader, env);
+    // Verify encrypted session & enforce live admin role from D1
+    const tokenPayload = await resolveSession(request, env);
 
     if (!tokenPayload || !tokenPayload.user) {
         return secureJson({ error: 'Unauthorized. Please log in.' }, 401);
@@ -214,6 +213,8 @@ export async function onRequest(context) {
                 }
 
                 const encDisplayName = await encryptText(displayName, secret);
+                const revokeSession = Boolean(newPassword || role !== target.role || status !== target.status);
+                const tvClause = revokeSession ? ', token_version = COALESCE(token_version, 0) + 1' : '';
 
                 if (newPassword) {
                     const strengthErr = validatePasswordStrength(newPassword);
@@ -222,11 +223,11 @@ export async function onRequest(context) {
                     }
                     const passwordHash = await hashPassword(newPassword, secret);
                     await env.DB.prepare(
-                        'UPDATE users SET display_name = ?, role = ?, status = ?, password = ?, updated_at = ? WHERE id = ?'
+                        `UPDATE users SET display_name = ?, role = ?, status = ?, password = ?, updated_at = ?${tvClause} WHERE id = ?`
                     ).bind(encDisplayName, role, status, passwordHash, timestamp, id).run();
                 } else {
                     await env.DB.prepare(
-                        'UPDATE users SET display_name = ?, role = ?, status = ?, updated_at = ? WHERE id = ?'
+                        `UPDATE users SET display_name = ?, role = ?, status = ?, updated_at = ?${tvClause} WHERE id = ?`
                     ).bind(encDisplayName, role, status, timestamp, id).run();
                 }
 

@@ -18,7 +18,6 @@ const STATIC_DIRS = [
     '/css/',
     '/js/',
     '/images/',
-    '/src/',
 ];
 
 // Paths that are handled by Cloudflare Pages Functions (API routes)
@@ -34,6 +33,11 @@ export async function onRequest(context) {
     const { request, next } = context;
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    // 0. Block direct public access to uncompiled source files
+    if (pathname === '/src' || pathname.startsWith('/src/')) {
+        return new Response('Not Found', { status: 404 });
+    }
 
     // 1. Always allow static asset files (by extension)
     if (STATIC_EXTENSIONS.test(pathname)) {

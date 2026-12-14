@@ -396,7 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navAvatar = document.getElementById('navProfileAvatar');
     const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
-    if (navAvatar && avatarData && avatarData.startsWith('data:image/')) {
+    if (navAvatar && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(avatarData)) {
         navAvatar.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
     }
 

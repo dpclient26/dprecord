@@ -113,11 +113,16 @@ function startISTClock() {
 // Navbar Profile Avatar & Account Settings
 // (Editable Username w/ Availability Check, Password & Photo)
 // ==========================================
+function isSafeAvatarDataUrl(value) {
+    return typeof value === 'string'
+        && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(value);
+}
+
 function renderNavbarAvatar() {
     const avatarEl = document.getElementById('navProfileAvatar');
     if (!avatarEl) return;
     const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
-    if (avatarData && avatarData.startsWith('data:image/')) {
+    if (isSafeAvatarDataUrl(avatarData)) {
         avatarEl.innerHTML = `<img src="${avatarData}" alt="Profile" class="w-100 h-100 rounded-circle object-fit-cover">`;
     } else {
         avatarEl.innerHTML = '<i class="bi bi-person"></i>';
@@ -168,7 +173,7 @@ function setupChangePasswordModal() {
 
     const updateAvatarPreview = (dataUrl) => {
         if (!previewEl) return;
-        if (dataUrl && dataUrl.startsWith('data:image/')) {
+        if (isSafeAvatarDataUrl(dataUrl)) {
             previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview" class="w-100 h-100 rounded-circle object-fit-cover">`;
             if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
         } else {
@@ -613,7 +618,7 @@ async function fetchMemberAvatars() {
 function renderAvatarContent(name, initials) {
     const key = (name || '').trim().toLowerCase();
     const avatarUrl = memberAvatars[key];
-    if (avatarUrl && avatarUrl.startsWith('data:image/')) {
+    if (isSafeAvatarDataUrl(avatarUrl)) {
         return `<img src="${avatarUrl}" alt="${escapeHtml(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
     }
     return initials;
@@ -1112,7 +1117,7 @@ function renderTable() {
             <td class="fw-semibold">${department}</td>
             <td>${reqDate}</td>
             <td class="text-muted">${letterRef}</td>
-            <td class="action-by-cell" data-person="${rawActionBy}" title="Click to filter by ${actionBy}">
+            <td class="action-by-cell" data-person="${actionBy}" title="Click to filter by ${actionBy}">
                 <span class="team-avatar-mini avatar-theme-${getThemeIndex(rawActionBy)} me-2">${renderAvatarContent(rawActionBy, initials)}</span>
                 <span class="action-by-name fw-medium">${actionBy}</span>
             </td>

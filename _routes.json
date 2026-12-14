@@ -6,7 +6,6 @@
     "exclude": [
         "/css/*",
         "/js/*",
-        "/images/*",
-        "/src/*"
+        "/images/*"
     ]
 }

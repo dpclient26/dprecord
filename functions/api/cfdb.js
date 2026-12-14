@@ -1,5 +1,6 @@
 import {
-    verifyToken,
+    resolveSession,
+    isSameOrigin,
     decryptText,
     ensureRbacSchema,
     toIST,
@@ -35,20 +36,18 @@ export async function onRequest(context) {
 
     // CSRF & Content-Type check for state-changing requests
     if (request.method === 'POST') {
-        const origin = request.headers.get('Origin');
-        if (!origin || new URL(origin).host !== url.host) {
-            return Response.json({ error: 'Forbidden.' }, { status: 403 });
+        if (!isSameOrigin(request)) {
+            return secureJson({ error: 'Forbidden.' }, 403);
         }
 
         const contentType = request.headers.get('Content-Type') || '';
         if (!contentType.includes('application/x-www-form-urlencoded')) {
-            return Response.json({ error: 'Invalid content type.' }, { status: 415 });
+            return secureJson({ error: 'Invalid content type.' }, 415);
         }
     }
 
-    // Verify HMAC-signed token (allows both 'admin' and 'user' roles)
-    const authHeader = request.headers.get('Authorization');
-    const tokenPayload = await verifyToken(authHeader, env);
+    // Verify encrypted session & live user status/role from D1
+    const tokenPayload = await resolveSession(request, env);
 
     if (!tokenPayload || !tokenPayload.user) {
         return secureJson({ error: 'Unauthorized. Please log in.' }, 401);
@@ -208,7 +207,7 @@ export async function onRequest(context) {
             if (action === 'update') {
                 const originalId = get('originalId');
                 if (!originalId) {
-                    return Response.json({ error: 'Missing originalId for update.' }, { status: 400 });
+                    return secureJson({ error: 'Missing originalId for update.' }, 400);
                 }
 
                 const existing = await env.DB.prepare(
@@ -216,7 +215,7 @@ export async function onRequest(context) {
                 ).bind(originalId).first();
 
                 if (!existing) {
-                    return Response.json({ error: 'Record not found.' }, { status: 404 });
+                    return secureJson({ error: 'Record not found.' }, 404);
                 }
 
                 // Server-side ownership check for non-admin users
@@ -274,9 +273,9 @@ export async function onRequest(context) {
             }
         }
 
-        return Response.json({ error: 'Invalid action or method.' }, { status: 400 });
+        return secureJson({ error: 'Invalid action or method.' }, 400);
     } catch (error) {
         console.error('D1 proxy error:', error);
-        return Response.json({ error: 'An unexpected error occurred.' }, { status: 500 });
+        return secureJson({ error: 'An unexpected error occurred.' }, 500);
     }
 }
