@@ -39,16 +39,74 @@ checkExistingSession();
 window.addEventListener('pageshow', checkExistingSession);
 
 // ==========================================
-// Math CAPTCHA
+// Cloudflare Turnstile State & Renderer
 // ==========================================
-let correctAnswer = 0;
+let turnstileEnabled = false;
+let turnstileSiteKey = '';
+let turnstileToken = '';
+let turnstileWidgetId = null;
 
-function generateCaptcha() {
-    const num1 = Math.floor(Math.random() * 10) + 1;
-    const num2 = Math.floor(Math.random() * 10) + 1;
-    correctAnswer = num1 + num2;
-    const el = document.getElementById('captchaQuestion');
-    if (el) el.textContent = `What is ${num1} + ${num2}?`;
+function renderTurnstileWidget() {
+    if (!turnstileEnabled || !turnstileSiteKey) return;
+    const container = document.getElementById('turnstileContainer');
+    const widgetEl = document.getElementById('turnstileWidget');
+    if (!container || !widgetEl) return;
+
+    container.classList.remove('d-none');
+
+    const tryRender = () => {
+        if (!window.turnstile) {
+            setTimeout(tryRender, 150);
+            return;
+        }
+        if (turnstileWidgetId !== null) {
+            try {
+                window.turnstile.remove(turnstileWidgetId);
+            } catch { /* ignore */ }
+            turnstileWidgetId = null;
+        }
+        turnstileToken = '';
+        const theme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        turnstileWidgetId = window.turnstile.render('#turnstileWidget', {
+            sitekey: turnstileSiteKey,
+            theme,
+            callback: (token) => {
+                turnstileToken = token || '';
+            },
+            'expired-callback': () => {
+                turnstileToken = '';
+            },
+            'error-callback': () => {
+                turnstileToken = '';
+            }
+        });
+    };
+
+    tryRender();
+}
+
+function resetTurnstileWidget() {
+    turnstileToken = '';
+    if (turnstileEnabled && window.turnstile && turnstileWidgetId !== null) {
+        try {
+            window.turnstile.reset(turnstileWidgetId);
+        } catch { /* ignore */ }
+    }
+}
+
+async function initTurnstile() {
+    try {
+        const res = await fetch('/api/auth', { method: 'GET' });
+        if (!res.ok) return;
+        const cfg = await res.json();
+        if (cfg && cfg.turnstileEnabled && cfg.siteKey) {
+            turnstileEnabled = true;
+            turnstileSiteKey = cfg.siteKey;
+            renderTurnstileWidget();
+        }
+    } catch (err) {
+        console.warn('Turnstile config fetch skipped:', err);
+    }
 }
 
 // ==========================================
@@ -71,6 +129,9 @@ function initLoginTheme() {
             if (icon) {
                 icon.className = next === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-fill';
             }
+            if (turnstileEnabled) {
+                renderTurnstileWidget();
+            }
         });
     }
 }
@@ -79,8 +140,8 @@ function initLoginTheme() {
 // Initialization & Form Handler
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    generateCaptcha();
     initLoginTheme();
+    initTurnstile();
 
     const form = document.getElementById('loginForm');
     if (!form) return;
@@ -90,20 +151,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const usernameInput = document.getElementById('username');
         const passwordInput = document.getElementById('password');
-        const captchaInput = document.getElementById('captchaAnswer');
         const errorAlert = document.getElementById('errorAlert');
         const loginBtn = document.getElementById('loginBtn');
 
         const username = usernameInput ? usernameInput.value.trim() : '';
         const password = passwordInput ? passwordInput.value : '';
-        const answer = parseInt(captchaInput ? captchaInput.value : '', 10);
 
-        // Validate CAPTCHA
-        if (answer !== correctAnswer) {
-            errorAlert.innerText = "Incorrect CAPTCHA answer. Please try again.";
+        if (turnstileEnabled && !turnstileToken) {
+            errorAlert.innerText = 'Please complete the security verification.';
             errorAlert.classList.remove('d-none');
-            generateCaptcha();
-            if (captchaInput) captchaInput.value = '';
             return;
         }
 
@@ -113,10 +169,15 @@ document.addEventListener('DOMContentLoaded', () => {
         errorAlert.classList.add('d-none');
 
         try {
+            const payload = { username, password };
+            if (turnstileEnabled) {
+                payload.turnstileToken = turnstileToken;
+            }
+
             const response = await fetch('/api/auth', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username, password })
+                body: JSON.stringify(payload)
             });
 
             const data = await response.json();
@@ -134,8 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             errorAlert.innerText = error.message;
             errorAlert.classList.remove('d-none');
-            generateCaptcha();
-            if (captchaInput) captchaInput.value = '';
+            resetTurnstileWidget();
         } finally {
             loginBtn.innerHTML = 'Sign In <i class="bi bi-box-arrow-in-right ms-2"></i>';
             loginBtn.disabled = false;

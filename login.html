@@ -35,14 +35,11 @@
                             class="bg-body-secondary form-control border-start-0" id=password required
                             autocomplete=current-password type=password placeholder="Enter your password"></div>
                 </div>
-                <div class=mb-4><label class="small form-label fw-semibold" for=captchaAnswer>Security Check: <span
-                            class="fw-bold text-primary" id=captchaQuestion></span></label>
-                    <div class=input-group><span class="input-group-text bg-body-secondary border-end-0"><i
-                                class="bi bi-shield-check text-secondary"></i></span><input
-                            class="bg-body-secondary form-control border-start-0 no-spinner" id=captchaAnswer required
-                            type=number placeholder="Enter the answer"></div>
+                <div id=turnstileContainer class="mb-4 d-none">
+                    <div id=turnstileWidget class="d-flex justify-content-center"></div>
                 </div><button class="fw-semibold btn btn-primary py-2 w-100" id=loginBtn type=submit>Sign In <i
                         class="bi bi-box-arrow-in-right ms-2"></i></button>
             </form>
         </div>
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
         <script src=js/login.js></script>

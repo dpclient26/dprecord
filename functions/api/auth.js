@@ -56,6 +56,15 @@ function isValidUsernameFormat(username) {
 export async function onRequest(context) {
     const { request, env } = context;
 
+    // Public config endpoint for Turnstile site key
+    if (request.method === 'GET') {
+        const enabled = Boolean(env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY);
+        return secureJson({
+            turnstileEnabled: enabled,
+            siteKey: enabled ? env.TURNSTILE_SITE_KEY : ''
+        });
+    }
+
     if (request.method !== 'POST') {
         return secureJson({ error: 'Method Not Allowed' }, 405);
     }
@@ -265,6 +274,27 @@ export async function onRequest(context) {
 
         if (!env.AUTH_SECRET) {
             return secureJson({ error: 'Server auth configuration error.' }, 500);
+        }
+
+        // Verify Cloudflare Turnstile token when configured
+        if (env.TURNSTILE_SECRET_KEY) {
+            const turnstileToken = typeof body.turnstileToken === 'string' ? body.turnstileToken.trim() : '';
+            if (!turnstileToken) {
+                return secureJson({ success: false, error: 'Please complete the security verification.' }, 400);
+            }
+            const tsRes = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    secret: env.TURNSTILE_SECRET_KEY,
+                    response: turnstileToken,
+                    remoteip: clientIP
+                })
+            });
+            const tsData = await tsRes.json();
+            if (!tsData || !tsData.success) {
+                return secureJson({ success: false, error: 'Security verification failed. Please try again.' }, 403);
+            }
         }
 
         const rateKey = getRateKey(clientIP, username);

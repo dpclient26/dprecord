@@ -51,15 +51,9 @@
                 </div>
             </div>
 
-            <!-- Math CAPTCHA -->
-            <div class="mb-4">
-                <label class="form-label fw-semibold small" for="captchaAnswer">Security Check: <span
-                        id="captchaQuestion" class="text-primary fw-bold"></span></label>
-                <div class="input-group">
-                    <span class="input-group-text bg-body-secondary border-end-0"><i class="bi bi-shield-check text-secondary"></i></span>
-                    <input type="number" class="form-control bg-body-secondary border-start-0 no-spinner" id="captchaAnswer"
-                        placeholder="Enter the answer" required>
-                </div>
+            <!-- Cloudflare Turnstile -->
+            <div id="turnstileContainer" class="mb-4 d-none">
+                <div id="turnstileWidget" class="d-flex justify-content-center"></div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="loginBtn">
@@ -68,6 +62,7 @@
         </form>
     </div>
 
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="js/login.js"></script>
 </body>
 
