@@ -159,7 +159,7 @@ export async function onRequest(context) {
 
             await ensureRbacSchema(env.DB);
             const dbUser = await env.DB.prepare(
-                'SELECT id, username, password, display_name, role, avatar FROM users WHERE id = ?'
+                'SELECT id, username, password, display_name, role, avatar, token_version FROM users WHERE id = ?'
             ).bind(tokenPayload.userId).first();
 
             if (!dbUser) {
@@ -227,15 +227,20 @@ export async function onRequest(context) {
 
             const finalAvatar = wantsAvatarChange ? avatarValue : (dbUser.avatar || '');
 
+            const nextTv = (wantsUsernameChange || wantsPasswordChange)
+                ? Number(dbUser.token_version || 0) + 1
+                : Number(dbUser.token_version || 0);
+
             await env.DB.prepare(
-                'UPDATE users SET username_hash = ?, username = ?, password = ?, avatar = ?, updated_at = ? WHERE id = ?'
-            ).bind(finalUsernameHash, finalEncryptedUsername, finalPasswordHash, finalAvatar, nowIST(), dbUser.id).run();
+                'UPDATE users SET username_hash = ?, username = ?, password = ?, avatar = ?, token_version = ?, updated_at = ? WHERE id = ?'
+            ).bind(finalUsernameHash, finalEncryptedUsername, finalPasswordHash, finalAvatar, nextTv, nowIST(), dbUser.id).run();
 
             const newToken = await signToken({
                 userId: dbUser.id,
                 user: finalUsername,
                 role: dbUser.role,
                 displayName: currentPlainDisplay,
+                tv: nextTv,
                 iat: Date.now()
             }, env.AUTH_SECRET);
 
@@ -312,7 +317,7 @@ export async function onRequest(context) {
                 await ensureRbacSchema(env.DB);
                 const unameHash = await hashIdentifier(username, env.AUTH_SECRET);
                 dbUser = await env.DB.prepare(
-                    'SELECT id, username_hash, username, password, display_name, role, status, avatar FROM users WHERE username_hash = ? OR LOWER(username) = LOWER(?) LIMIT 1'
+                    'SELECT id, username_hash, username, password, display_name, role, status, avatar, token_version FROM users WHERE username_hash = ? OR LOWER(username) = LOWER(?) LIMIT 1'
                 ).bind(unameHash, username).first();
 
                 // Auto-backfill username_hash for legacy rows
@@ -367,6 +372,7 @@ export async function onRequest(context) {
                 user: plainUsername,
                 role: dbUser.role,
                 displayName: plainDisplayName,
+                tv: Number(dbUser.token_version || 0),
                 iat: Date.now()
             };
             const token = await signToken(payload, env.AUTH_SECRET);

@@ -267,6 +267,55 @@ export async function verifyToken(authHeader, env) {
     }
 }
 
+// Strict same-origin check (CSRF defence) — safe against malformed Origin headers
+export function isSameOrigin(request) {
+    const origin = request.headers.get('Origin');
+    if (!origin) return false;
+    try {
+        return new URL(origin).host === new URL(request.url).host;
+    } catch {
+        return false;
+    }
+}
+
+// Full server-side session validation:
+//  - token signature/expiry
+//  - user still exists & is active
+//  - token_version matches (revoked after password/role/status change)
+//  - role & displayName always taken fresh from the DB
+export async function resolveSession(request, env) {
+    const payload = await verifyToken(request.headers.get('Authorization'), env);
+    if (!payload || !payload.user) return null;
+
+    if (!payload.userId) {
+        if (!env.ADMIN_USER || payload.user !== env.ADMIN_USER) return null;
+        return { ...payload, userId: 0, role: 'admin', displayName: 'Administrator' };
+    }
+
+    if (!env.DB) return null;
+    try {
+        await ensureRbacSchema(env.DB);
+        const row = await env.DB.prepare(
+            'SELECT id, role, status, display_name, token_version FROM users WHERE id = ?'
+        ).bind(payload.userId).first();
+
+        if (!row || row.status !== 'active') return null;
+        if (Number(row.token_version || 0) !== Number(payload.tv || 0)) return null;
+
+        const displayName = await decryptText(row.display_name, env.AUTH_SECRET);
+        return {
+            ...payload,
+            userId: row.id,
+            role: row.role === 'admin' ? 'admin' : 'user',
+            displayName,
+            tv: Number(row.token_version || 0)
+        };
+    } catch (err) {
+        console.warn('Session resolution failed:', err.message);
+        return null;
+    }
+}
+
 // Convert a UTC/ISO timestamp to IST (UTC+5:30) formatted string
 export function toIST(isoString) {
     if (!isoString) return '';
@@ -301,12 +350,12 @@ export function secureJson(data, status = 200) {
     });
 }
 
-// Self-healing schema check: ensures users.username_hash and users.avatar exist
+// Self-healing schema check: ensures users.username_hash, avatar, and token_version exist
 let _schemaChecked = false;
 export async function ensureRbacSchema(db) {
     if (!db || _schemaChecked) return;
     try {
-        await db.prepare('SELECT username_hash, avatar FROM users LIMIT 1').first();
+        await db.prepare('SELECT username_hash, avatar, token_version FROM users LIMIT 1').first();
         _schemaChecked = true;
     } catch (err) {
         if (String(err.message || '').includes('no such column')) {
@@ -314,6 +363,7 @@ export async function ensureRbacSchema(db) {
                 await db.prepare('ALTER TABLE users ADD COLUMN username_hash TEXT').run().catch(() => {});
                 await db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_hash ON users(username_hash)').run().catch(() => {});
                 await db.prepare('ALTER TABLE users ADD COLUMN avatar TEXT').run().catch(() => {});
+                await db.prepare('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0').run().catch(() => {});
                 _schemaChecked = true;
             } catch (alterErr) {
                 console.warn('Auto-migration for users columns failed:', alterErr.message);
