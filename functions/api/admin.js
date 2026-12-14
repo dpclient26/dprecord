@@ -13,7 +13,7 @@ import {
     ensureRbacSchema
 } from '../_lib/security.js';
 
-const VALID_ROLES = ['admin', 'user'];
+const VALID_ROLES = ['admin', 'user', 'restricted'];
 const VALID_STATUSES = ['active', 'inactive'];
 
 export async function onRequest(context) {

@@ -54,8 +54,15 @@ export async function onRequest(context) {
     }
 
     const isAdmin = tokenPayload.role === 'admin';
+    const isRestricted = tokenPayload.role === 'restricted';
     const userDisplayName = (tokenPayload.displayName || tokenPayload.user || '').trim();
+    const userLower = (tokenPayload.user || '').trim().toLowerCase();
     const clientIP = getClientIP(request);
+
+    const isOwnRecord = (actionByVal) => {
+        const owner = (actionByVal || '').trim().toLowerCase();
+        return Boolean(owner && (owner === userDisplayName.toLowerCase() || owner === userLower));
+    };
 
     try {
         // ================================
@@ -71,6 +78,9 @@ export async function onRequest(context) {
                 const secret = env.AUTH_SECRET || '';
                 for (const row of (results || [])) {
                     const name = (await decryptText(row.display_name, secret)).trim().toLowerCase();
+                    if (isRestricted && name !== userDisplayName.toLowerCase() && name !== userLower) {
+                        continue;
+                    }
                     if (name && row.avatar && String(row.avatar).startsWith('data:image/')) {
                         avatars[name] = row.avatar;
                     }
@@ -82,12 +92,16 @@ export async function onRequest(context) {
         }
 
         // ================================
-        // GET: Fetch all records
+        // GET: Fetch all records (scoped to own records for 'restricted' role)
         // ================================
         if (request.method === 'GET' && action === 'get') {
-            const { results } = await env.DB.prepare(
-                'SELECT * FROM requests ORDER BY id DESC'
-            ).all();
+            const { results } = isRestricted
+                ? await env.DB.prepare(
+                    'SELECT * FROM requests WHERE LOWER(TRIM(action_by)) IN (?, ?) ORDER BY id DESC'
+                ).bind(userDisplayName.toLowerCase(), userLower).all()
+                : await env.DB.prepare(
+                    'SELECT * FROM requests ORDER BY id DESC'
+                ).all();
 
             return secureJson(results.map(mapRecord));
         }
@@ -107,6 +121,10 @@ export async function onRequest(context) {
 
             if (!r) {
                 return Response.json({ error: 'Record not found.' }, { status: 404 });
+            }
+
+            if (isRestricted && !isOwnRecord(r.action_by)) {
+                return secureJson({ error: 'Forbidden. You can only view your own records.' }, 403);
             }
 
             return secureJson(mapRecord(r));

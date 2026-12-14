@@ -306,7 +306,7 @@ export async function resolveSession(request, env) {
         return {
             ...payload,
             userId: row.id,
-            role: row.role === 'admin' ? 'admin' : 'user',
+            role: ['admin', 'user', 'restricted'].includes(row.role) ? row.role : 'user',
             displayName,
             tv: Number(row.token_version || 0)
         };

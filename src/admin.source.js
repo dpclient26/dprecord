@@ -174,9 +174,12 @@ function renderUsersTable() {
     }
 
     tbody.innerHTML = allUsers.map(u => {
-        const roleBadge = u.role === 'admin'
-            ? `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Admin</span>`
-            : `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">User</span>`;
+        let roleBadge = `<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">User</span>`;
+        if (u.role === 'admin') {
+            roleBadge = `<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Admin</span>`;
+        } else if (u.role === 'restricted') {
+            roleBadge = `<span class="badge bg-warning-subtle text-warning border border-warning-subtle">Own Only</span>`;
+        }
 
         const statusBadge = u.status === 'active'
             ? `<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>`

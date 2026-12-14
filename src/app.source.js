@@ -46,6 +46,10 @@ function isCurrentUserAdmin() {
     return getCurrentUserRole() === 'admin';
 }
 
+function isCurrentUserRestricted() {
+    return getCurrentUserRole() === 'restricted';
+}
+
 function canEditRecord(record) {
     if (isCurrentUserAdmin()) return true;
     const owner = ((record && record['Action Taken By']) || '').trim().toLowerCase();
@@ -664,6 +668,10 @@ function updateStats(useFiltered = false) {
 // Team Workload: "Action Taken By" Analytics
 // ==========================================
 function getMembersList() {
+    if (isCurrentUserRestricted()) {
+        const selfName = getCurrentUserDisplayName();
+        return selfName ? [selfName] : [];
+    }
     const excluded = new Set(EXCLUDED_MEMBERS.map(m => m.toLowerCase()));
     const set = new Set(DEFAULT_MEMBERS);
     allRecords.forEach(r => {
@@ -696,12 +704,13 @@ function renderPersonBadges() {
     if (!container) return;
 
     const members = getMembersList();
+    const isRestricted = isCurrentUserRestricted();
     const teamMemberCountBadge = document.getElementById('teamMemberCountBadge');
     if (teamMemberCountBadge) {
-        teamMemberCountBadge.innerText = `${members.length} Members`;
+        teamMemberCountBadge.innerText = isRestricted ? 'My Summary' : `${members.length} Members`;
     }
 
-    // Tally total requests per member across entire database (allRecords)
+    // Tally total requests per member across loaded records
     const counts = {};
     members.forEach(name => {
         counts[name] = 0;
@@ -711,7 +720,7 @@ function renderPersonBadges() {
         const name = (r['Action Taken By'] || '').trim();
         if (name in counts) {
             counts[name]++;
-        } else if (name && name !== 'Unknown' && name !== '-' && name !== 'N/A') {
+        } else if (!isRestricted && name && name !== 'Unknown' && name !== '-' && name !== 'N/A') {
             counts[name] = (counts[name] || 0) + 1;
         }
     });
@@ -719,33 +728,35 @@ function renderPersonBadges() {
     const totalDatabaseRecords = allRecords.length || 1;
     const fragment = document.createDocumentFragment();
 
-    // 1. "All Members" Executive Master Card
-    const allChip = document.createElement('div');
-    const isAllActive = selectedPerson === 'all';
-    allChip.className = `team-member-card team-card-all ${isAllActive ? 'active' : ''}`;
-    allChip.setAttribute('data-person', 'all');
-    allChip.setAttribute('role', 'button');
-    allChip.setAttribute('tabindex', '0');
-    allChip.setAttribute('title', `Click to view all requests across all members (${allRecords.length} total requests)`);
-    allChip.innerHTML = `
-        <div class="team-card-top">
-            <div class="team-avatar team-avatar-all">
-                <i class="bi bi-people-fill"></i>
+    // 1. "All Members" Executive Master Card (hidden for restricted users)
+    if (!isRestricted) {
+        const allChip = document.createElement('div');
+        const isAllActive = selectedPerson === 'all';
+        allChip.className = `team-member-card team-card-all ${isAllActive ? 'active' : ''}`;
+        allChip.setAttribute('data-person', 'all');
+        allChip.setAttribute('role', 'button');
+        allChip.setAttribute('tabindex', '0');
+        allChip.setAttribute('title', `Click to view all requests across all members (${allRecords.length} total requests)`);
+        allChip.innerHTML = `
+            <div class="team-card-top">
+                <div class="team-avatar team-avatar-all">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="team-info">
+                    <span class="team-name">All Team Members</span>
+                    <span class="team-role">${members.length} Active Members</span>
+                </div>
+                <div class="team-stat-badge">
+                    <span class="team-count" id="allPersonsCount">${allRecords.length}</span>
+                    <span class="team-count-unit">Total</span>
+                </div>
             </div>
-            <div class="team-info">
-                <span class="team-name">All Team Members</span>
-                <span class="team-role">${members.length} Active Members</span>
+            <div class="team-card-active-indicator">
+                <i class="bi bi-check-circle-fill"></i> Showing All Records
             </div>
-            <div class="team-stat-badge">
-                <span class="team-count" id="allPersonsCount">${allRecords.length}</span>
-                <span class="team-count-unit">Total</span>
-            </div>
-        </div>
-        <div class="team-card-active-indicator">
-            <i class="bi bi-check-circle-fill"></i> Showing All Records
-        </div>
-    `;
-    fragment.appendChild(allChip);
+        `;
+        fragment.appendChild(allChip);
+    }
 
     // 2. Individual Executive Member Cards (each person gets a distinct dynamic color theme)
     members.forEach((member, index) => {
