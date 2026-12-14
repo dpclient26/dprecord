@@ -1088,19 +1088,70 @@ h4 {
     min-height: 100vh;
     padding: 1.5rem 1rem;
     margin: 0;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(59, 130, 246, 0.28), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(99, 102, 241, 0.24), transparent 45%),
+        linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%) !important;
+}
+
+.login-wrapper #themeToggle {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    backdrop-filter: blur(8px);
+}
+
+.login-wrapper #themeToggle:hover {
+    background: rgba(255, 255, 255, 0.24) !important;
 }
 
 .login-card {
     width: 100%;
-    max-width: 400px;
-    padding: 2.25rem 2rem;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    background: var(--bs-body-bg, white);
+    max-width: 420px;
+    padding: 2.35rem 2.15rem;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 24px 60px rgba(2, 6, 23, 0.42);
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2563eb, #6366f1, #0ea5e9);
+}
+
+.login-card #loginBtn {
+    background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+}
+
+.login-card #loginBtn:hover {
+    background: linear-gradient(90deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+}
+
+[data-bs-theme="dark"] .login-wrapper {
+    background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.14), transparent 45%),
+        #070b14 !important;
 }
 
 [data-bs-theme="dark"] .login-card {
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+    background: rgba(17, 24, 39, 0.94);
+    border-color: #1e293b;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 
@@ -1749,4 +1800,116 @@ html {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ==========================================
+   Full Dark Mode & Admin/Form UI Polish
+   ========================================== */
+[data-bs-theme="dark"] body.bg-body-tertiary {
+    background: radial-gradient(circle at top right, rgba(30, 58, 138, 0.18), transparent 40%), #0b1120 !important;
+}
+
+[data-bs-theme="dark"] .navbar {
+    background: linear-gradient(90deg, #090d16 0%, #111827 100%) !important;
+    border-bottom-color: #1e293b !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+[data-bs-theme="dark"] .navbar + .bg-body.border-bottom {
+    background: linear-gradient(90deg, #0f172a 0%, #111827 50%, #0f172a 100%) !important;
+    border-bottom-color: #1e293b !important;
+}
+
+[data-bs-theme="dark"] .analytics-dashboard-card,
+[data-bs-theme="dark"] .toolbar-wrapper,
+[data-bs-theme="dark"] .card.shadow-sm {
+    background-color: #111827 !important;
+    border: 1px solid #1e293b !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-bs-theme="dark"] .analytics-dashboard-card {
+    border-top: 3px solid #38bdf8 !important;
+}
+
+[data-bs-theme="dark"] .status-analysis-col {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    border: 1px solid #1e293b;
+}
+
+[data-bs-theme="dark"] .team-workload-col {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.65) 100%);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    border: 1px solid #1e293b;
+}
+
+[data-bs-theme="dark"] .table-header-custom th {
+    background-color: #0f172a !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #1e293b !important;
+}
+
+[data-bs-theme="dark"] footer.bg-body {
+    background-color: #090d16 !important;
+    border-top-color: #1e293b !important;
+}
+
+/* Admin Tabs Modern Pill Style */
+#adminTabs {
+    border-bottom: none;
+    gap: 0.5rem;
+}
+
+#adminTabs .nav-link {
+    border: 1px solid var(--dp-border-color, #dee2e6);
+    border-radius: 10px;
+    padding: 0.55rem 1.1rem;
+    color: var(--dp-text-secondary);
+    background-color: var(--dp-bg-card);
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#adminTabs .nav-link:hover {
+    transform: translateY(-1px);
+    border-color: #3b82f6;
+}
+
+#adminTabs .nav-link.active {
+    background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+#adminTabs .nav-link.active .badge {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+}
+
+/* Polished Table Container & Form Controls */
+.rounded-3.shadow-sm.overflow-hidden {
+    border-radius: 14px !important;
+}
+
+.form-control,
+.form-select {
+    border-radius: 10px;
+}
+
+@keyframes pulseLive {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.55;
+        transform: scale(0.85);
+    }
+}
+
+.bi-circle-fill.text-success {
+    animation: pulseLive 2.2s ease-in-out infinite;
 }

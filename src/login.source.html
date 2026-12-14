@@ -36,21 +36,30 @@
         <form id="loginForm">
             <div class="mb-3">
                 <label class="form-label fw-semibold small" for="username">Username</label>
-                <input type="text" class="form-control bg-body-secondary" id="username" required
-                    autocomplete="username">
+                <div class="input-group">
+                    <span class="input-group-text bg-body-secondary border-end-0"><i class="bi bi-person text-secondary"></i></span>
+                    <input type="text" class="form-control bg-body-secondary border-start-0" id="username" placeholder="Enter your username" required
+                        autocomplete="username">
+                </div>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-semibold small" for="password">Password</label>
-                <input type="password" class="form-control bg-body-secondary" id="password" required
-                    autocomplete="current-password">
+                <div class="input-group">
+                    <span class="input-group-text bg-body-secondary border-end-0"><i class="bi bi-lock text-secondary"></i></span>
+                    <input type="password" class="form-control bg-body-secondary border-start-0" id="password" placeholder="Enter your password" required
+                        autocomplete="current-password">
+                </div>
             </div>
 
             <!-- Math CAPTCHA -->
             <div class="mb-4">
                 <label class="form-label fw-semibold small" for="captchaAnswer">Security Check: <span
                         id="captchaQuestion" class="text-primary fw-bold"></span></label>
-                <input type="number" class="form-control bg-body-secondary no-spinner" id="captchaAnswer"
-                    placeholder="Enter the answer" required>
+                <div class="input-group">
+                    <span class="input-group-text bg-body-secondary border-end-0"><i class="bi bi-shield-check text-secondary"></i></span>
+                    <input type="number" class="form-control bg-body-secondary border-start-0 no-spinner" id="captchaAnswer"
+                        placeholder="Enter the answer" required>
+                </div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="loginBtn">
