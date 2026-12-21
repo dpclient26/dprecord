@@ -1913,3 +1913,463 @@ html {
 .bi-circle-fill.text-success {
     animation: pulseLive 2.2s ease-in-out infinite;
 }
+
+/* ==========================================================================
+   MOTION-FIRST UI / UX TREND LAYER & ALIGNMENT POLISH
+   ========================================================================== */
+
+:root {
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --motion-fast: 180ms;
+    --motion-base: 320ms;
+    --motion-slow: 520ms;
+}
+
+/* Smooth page scrolling & GPU-friendly rendering */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Keyframes for kinetic choreography */
+@keyframes meshDrift {
+    0% {
+        background-position: 0% 50%, 100% 0%, 50% 100%;
+    }
+    50% {
+        background-position: 100% 50%, 0% 100%, 50% 0%;
+    }
+    100% {
+        background-position: 0% 50%, 100% 0%, 50% 100%;
+    }
+}
+
+@keyframes gradientFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes navSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes kineticRise {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes iconWiggle {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-12deg) scale(1.08);
+    }
+    75% {
+        transform: rotate(10deg) scale(1.08);
+    }
+}
+
+@keyframes shimmerSweep {
+    0% {
+        transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+        transform: translateX(220%) skewX(-18deg);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   1. Ambient Motion & Staggered Login Choreography
+   -------------------------------------------------------------------------- */
+.login-wrapper {
+    background-size: 200% 200%, 180% 180%, 180% 180%;
+    animation: meshDrift 16s ease-in-out infinite;
+}
+
+.login-card {
+    position: relative;
+    overflow: hidden;
+    animation: kineticRise 0.55s var(--ease-spring) both;
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #2563eb, #06b6d4, #6366f1, #2563eb);
+    background-size: 220% 100%;
+    animation: gradientFlow 5s linear infinite;
+}
+
+#loginForm > .mb-3,
+#loginForm > #turnstileContainer,
+#loginForm > .d-grid {
+    opacity: 0;
+    animation: kineticRise 0.45s var(--ease-spring) forwards;
+}
+
+#loginForm > .mb-3:nth-of-type(1) { animation-delay: 0.08s; }
+#loginForm > .mb-3:nth-of-type(2) { animation-delay: 0.16s; }
+#loginForm > #turnstileContainer { animation-delay: 0.24s; }
+#loginForm > .d-grid { animation-delay: 0.30s; }
+
+/* --------------------------------------------------------------------------
+   2. Navbar Entrance & Micro-Interactions
+   -------------------------------------------------------------------------- */
+.navbar {
+    animation: navSlideDown 0.42s var(--ease-spring) both;
+}
+
+.navbar .navbar-nav {
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.navbar .nav-link {
+    position: relative;
+    border-radius: 10px;
+    transition: color var(--motion-fast) var(--ease-spring),
+                background-color var(--motion-fast) var(--ease-spring),
+                transform var(--motion-fast) var(--ease-spring);
+}
+
+.navbar .nav-link:hover {
+    transform: translateY(-1px);
+}
+
+.navbar .nav-link.active {
+    transition: all var(--motion-base) var(--ease-spring);
+}
+
+#themeToggle,
+#changePasswordBtn,
+#logoutBtn,
+#refreshDataBtn,
+#refreshLogsBtn {
+    transition: transform var(--motion-fast) var(--ease-spring),
+                box-shadow var(--motion-fast) var(--ease-spring),
+                background-color var(--motion-fast) ease,
+                border-color var(--motion-fast) ease;
+}
+
+#themeToggle:hover i {
+    display: inline-block;
+    transform: rotate(24deg) scale(1.1);
+    transition: transform var(--motion-base) var(--ease-bounce);
+}
+
+#changePasswordBtn:hover i {
+    display: inline-block;
+    animation: iconWiggle 0.45s var(--ease-spring);
+}
+
+#refreshDataBtn:hover i,
+#refreshLogsBtn:hover i {
+    display: inline-block;
+    transform: rotate(180deg);
+    transition: transform 0.45s var(--ease-spring);
+}
+
+#navProfileAvatar {
+    transition: transform var(--motion-fast) var(--ease-bounce),
+                box-shadow var(--motion-fast) var(--ease-spring);
+}
+
+#changePasswordBtn:hover #navProfileAvatar {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.32);
+}
+
+/* --------------------------------------------------------------------------
+   3. Greeting & IST Clock Bar Alignment + Entrance
+   -------------------------------------------------------------------------- */
+.greeting-clock-bar,
+.container > .d-flex.justify-content-between.align-items-center:first-child {
+    animation: kineticRise 0.42s var(--ease-spring) 0.05s both;
+}
+
+#userGreeting,
+#istClock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    line-height: 1.3;
+}
+
+/* --------------------------------------------------------------------------
+   4. Staggered Section Reveals (Forms, Analytics, Toolbar, Table, Footer)
+   -------------------------------------------------------------------------- */
+.analytics-dashboard-card {
+    animation: kineticRise 0.48s var(--ease-spring) 0.1s both;
+}
+
+.analytics-dashboard-card .row.g-4 {
+    align-items: stretch;
+}
+
+.analytics-dashboard-card .row.g-4 > [class*="col-"] {
+    display: flex;
+    flex-direction: column;
+}
+
+.analytics-dashboard-card .row.g-4 > [class*="col-"] > .d-flex.flex-column,
+.analytics-dashboard-card .row.g-4 > [class*="col-"] > .team-summary-panel {
+    flex: 1 1 auto;
+}
+
+.toolbar-wrapper {
+    animation: kineticRise 0.48s var(--ease-spring) 0.16s both;
+}
+
+.rounded-3.shadow-sm.overflow-hidden,
+#requestForm,
+.card.shadow-sm {
+    animation: kineticRise 0.5s var(--ease-spring) 0.2s both;
+}
+
+footer {
+    animation: kineticRise 0.45s var(--ease-spring) 0.26s both;
+}
+
+/* --------------------------------------------------------------------------
+   5. Tactile Team Member Cards & Stat Badges
+   -------------------------------------------------------------------------- */
+.team-member-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--motion-base) var(--ease-spring),
+                box-shadow var(--motion-base) var(--ease-spring),
+                border-color var(--motion-fast) ease,
+                background-color var(--motion-fast) ease;
+}
+
+.team-member-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.22) 50%,
+        transparent 75%
+    );
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+[data-bs-theme="dark"] .team-member-card::after {
+    background: linear-gradient(
+        110deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 75%
+    );
+}
+
+.team-member-card:hover {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.1);
+}
+
+[data-bs-theme="dark"] .team-member-card:hover {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.team-member-card:hover::after {
+    animation: shimmerSweep 0.75s var(--ease-spring);
+}
+
+.team-member-card:active {
+    transform: translateY(-1px) scale(0.985);
+}
+
+.team-avatar {
+    transition: transform var(--motion-base) var(--ease-bounce),
+                box-shadow var(--motion-fast) var(--ease-spring);
+}
+
+.team-member-card:hover .team-avatar {
+    transform: scale(1.1) rotate(-3deg);
+}
+
+.stat-badge {
+    transition: transform var(--motion-base) var(--ease-bounce),
+                box-shadow var(--motion-fast) var(--ease-spring);
+}
+
+.stat-badge:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+
+/* --------------------------------------------------------------------------
+   6. Primary Button Sheen & Spring Press Physics
+   -------------------------------------------------------------------------- */
+#loginBtn,
+#submitBtn,
+#addUserBtn {
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--motion-fast) var(--ease-spring),
+                box-shadow var(--motion-base) var(--ease-spring),
+                filter var(--motion-fast) ease;
+}
+
+#loginBtn::after,
+#submitBtn::after,
+#addUserBtn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 45%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.28),
+        transparent
+    );
+    transform: translateX(-140%) skewX(-20deg);
+    pointer-events: none;
+}
+
+#loginBtn:hover::after,
+#submitBtn:hover::after,
+#addUserBtn:hover::after {
+    animation: shimmerSweep 0.75s var(--ease-spring);
+}
+
+#loginBtn:hover,
+#submitBtn:hover,
+#addUserBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+}
+
+.btn:active {
+    transform: scale(0.97) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Table Row Motion, Action Buttons & Modal Spring
+   -------------------------------------------------------------------------- */
+.table tbody tr {
+    transition: background-color var(--motion-fast) ease,
+                transform var(--motion-fast) var(--ease-spring);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.045);
+}
+
+[data-bs-theme="dark"] .table-hover tbody tr:hover {
+    background-color: rgba(59, 130, 246, 0.08);
+}
+
+.action-btn {
+    transition: transform var(--motion-fast) var(--ease-bounce),
+                box-shadow var(--motion-fast) var(--ease-spring),
+                background-color var(--motion-fast) ease;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px) scale(1.06);
+}
+
+.modal.fade .modal-dialog {
+    transition: transform 0.34s var(--ease-bounce), opacity 0.24s ease-out;
+    transform: translateY(16px) scale(0.96);
+}
+
+.modal.show .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   8. Cross-Page Alignment Safeguards
+   -------------------------------------------------------------------------- */
+.form-control,
+.form-select {
+    transition: border-color var(--motion-fast) ease,
+                box-shadow var(--motion-fast) var(--ease-spring),
+                transform var(--motion-fast) var(--ease-spring);
+}
+
+.form-control:focus,
+.form-select:focus {
+    transform: translateY(-1px);
+}
+
+@media (min-width: 769px) {
+    .toolbar-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .toolbar-wrapper .input-group {
+        flex: 1 1 280px;
+        max-width: 420px;
+    }
+}
+
+@media (max-width: 768px) {
+    .toolbar-wrapper .input-group {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .navbar .navbar-nav {
+        align-items: stretch;
+        padding-top: 0.5rem;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   9. Accessibility: Respect Reduced Motion Preference
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    #loginForm > .mb-3,
+    #loginForm > #turnstileContainer,
+    #loginForm > .d-grid {
+        opacity: 1 !important;
+    }
+}
