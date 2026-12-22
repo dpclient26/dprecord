@@ -946,19 +946,54 @@ h6 {
     object-fit: cover;
     border-radius: 50%;
     display: block;
+    cursor: pointer;
 }
 
-.team-avatar-mini img {
-    cursor: zoom-in;
+.dp-avatar-action-menu {
+    position: fixed;
+    z-index: 1085;
+    min-width: 168px;
+    padding: 0.35rem;
+    border-radius: 12px;
+    background: var(--dp-bg-card-solid);
+    border: 1px solid var(--dp-border-color);
+    animation: kineticRise 0.18s var(--ease-spring) both;
+}
+
+.dp-avatar-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dp-text-heading);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+}
+
+.dp-avatar-menu-item:hover {
+    background: var(--dp-accent-soft);
+    color: var(--dp-accent);
+}
+
+.dp-fullscreen-viewer {
+    background: rgba(6, 9, 19, 0.96);
+    backdrop-filter: blur(12px);
 }
 
 .dp-avatar-viewer-img {
-    max-width: 100%;
-    max-height: 78vh;
+    max-width: 96vw;
+    max-height: 88vh;
     width: auto;
     height: auto;
     object-fit: contain;
-    box-shadow: var(--dp-shadow-md);
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 .team-avatar-mini {

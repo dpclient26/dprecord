@@ -133,8 +133,62 @@ function renderNavbarAvatar() {
     }
 }
 
+function closeAvatarActionMenu() {
+    const existing = document.getElementById('dpAvatarActionMenu');
+    if (existing) existing.remove();
+}
+
+function showAvatarActionMenu(anchorEl, dataUrl, title = 'Profile Picture', onAccountSettings = null) {
+    if (!isSafeAvatarDataUrl(dataUrl) || !anchorEl) return;
+    closeAvatarActionMenu();
+
+    const menu = document.createElement('div');
+    menu.id = 'dpAvatarActionMenu';
+    menu.className = 'dp-avatar-action-menu shadow-lg';
+
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className = 'dp-avatar-menu-item';
+    viewBtn.innerHTML = '<i class="bi bi-arrows-fullscreen me-2"></i>View Image';
+    viewBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        closeAvatarActionMenu();
+        openAvatarViewer(dataUrl, title);
+    });
+    menu.appendChild(viewBtn);
+
+    if (typeof onAccountSettings === 'function') {
+        const settingsBtn = document.createElement('button');
+        settingsBtn.type = 'button';
+        settingsBtn.className = 'dp-avatar-menu-item';
+        settingsBtn.innerHTML = '<i class="bi bi-person-gear me-2"></i>Account Settings';
+        settingsBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeAvatarActionMenu();
+            onAccountSettings();
+        });
+        menu.appendChild(settingsBtn);
+    }
+
+    document.body.appendChild(menu);
+
+    const rect = anchorEl.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    let top = rect.bottom + 6;
+    let left = rect.left;
+    if (left + menuRect.width > window.innerWidth - 12) {
+        left = Math.max(12, window.innerWidth - menuRect.width - 12);
+    }
+    if (top + menuRect.height > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - menuRect.height - 6);
+    }
+    menu.style.top = `${top}px`;
+    menu.style.left = `${left}px`;
+}
+
 function openAvatarViewer(dataUrl, title = 'Profile Picture') {
     if (!isSafeAvatarDataUrl(dataUrl)) return;
+    closeAvatarActionMenu();
     let modalEl = document.getElementById('avatarViewerModal');
     if (!modalEl) {
         modalEl = document.createElement('div');
@@ -143,14 +197,14 @@ function openAvatarViewer(dataUrl, title = 'Profile Picture') {
         modalEl.tabIndex = -1;
         modalEl.setAttribute('aria-hidden', 'true');
         modalEl.innerHTML = `
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content dp-modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold" id="avatarViewerTitle"></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-dialog modal-fullscreen">
+                <div class="modal-content dp-fullscreen-viewer">
+                    <div class="modal-header border-0 px-4 py-3">
+                        <h5 class="modal-title fw-bold text-white" id="avatarViewerTitle"></h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                    <div class="modal-body text-center p-3">
-                        <img id="avatarViewerImg" src="" alt="Full Profile Picture" class="dp-avatar-viewer-img rounded-3">
+                    <div class="modal-body d-flex align-items-center justify-content-center p-2 p-md-4 overflow-auto">
+                        <img id="avatarViewerImg" src="" alt="Full Profile Picture" class="dp-avatar-viewer-img">
                     </div>
                 </div>
             </div>
@@ -246,9 +300,10 @@ function setupChangePasswordModal() {
     }
 
     if (previewEl) {
-        previewEl.addEventListener('click', () => {
+        previewEl.addEventListener('click', (e) => {
             if (currentPreviewDataUrl) {
-                openAvatarViewer(currentPreviewDataUrl, getCurrentUserDisplayName() || 'Profile Picture');
+                e.stopPropagation();
+                showAvatarActionMenu(previewEl, currentPreviewDataUrl, getCurrentUserDisplayName() || 'Profile Picture');
             }
         });
     }
@@ -272,7 +327,15 @@ function setupChangePasswordModal() {
     if (openBtn) openBtn.addEventListener('click', openModal);
     if (navAvatarBtn) {
         navAvatarBtn.style.cursor = 'pointer';
-        navAvatarBtn.addEventListener('click', openModal);
+        navAvatarBtn.addEventListener('click', (e) => {
+            const avatarData = sessionStorage.getItem('ops_portal_avatar') || '';
+            if (isSafeAvatarDataUrl(avatarData) && e.target.closest('img')) {
+                e.stopPropagation();
+                showAvatarActionMenu(navAvatarBtn, avatarData, getCurrentUserDisplayName() || 'Profile Picture', openModal);
+                return;
+            }
+            openModal();
+        });
     }
 
     const checkUsername = async () => {
@@ -487,6 +550,12 @@ function applyTheme(theme) {
 // ==========================================
 // Lifecycle Entry Point
 // ==========================================
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#dpAvatarActionMenu')) {
+        closeAvatarActionMenu();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     startISTClock();
@@ -921,6 +990,16 @@ function setupPersonFilterListeners() {
     const container = document.getElementById('personBadgesContainer');
     if (container) {
         container.addEventListener('click', (e) => {
+            const avatarImg = e.target.closest('.team-avatar img');
+            if (avatarImg) {
+                e.preventDefault();
+                e.stopPropagation();
+                const chip = avatarImg.closest('.team-member-card, .person-chip');
+                const person = chip ? chip.getAttribute('data-person') : 'Profile Picture';
+                showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture');
+                return;
+            }
+
             const chip = e.target.closest('.team-member-card, .person-chip');
             if (chip) {
                 const person = chip.getAttribute('data-person');
@@ -1237,7 +1316,7 @@ function setupTableDelegation() {
             e.stopPropagation();
             const cell = avatarImg.closest('.action-by-cell');
             const person = cell ? cell.getAttribute('data-person') : 'Profile Picture';
-            openAvatarViewer(avatarImg.src, person || 'Profile Picture');
+            showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture');
             return;
         }
 
