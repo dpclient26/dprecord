@@ -934,10 +934,6 @@ function renderPersonBadges() {
             ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size: 0.65rem;">You</span>`
             : '';
 
-        const msgBtnHtml = !isCurrentUser
-            ? `<button type="button" class="btn btn-sm dp-team-msg-btn" data-msg-person="${escapeHtml(member)}" title="Message ${escapeHtml(member)}" aria-label="Message ${escapeHtml(member)}"><i class="bi bi-chat-dots"></i></button>`
-            : '';
-
         card.innerHTML = `
             <div class="team-card-top">
                 <div class="team-avatar">${renderAvatarContent(member, initials)}</div>
@@ -953,7 +949,6 @@ function renderPersonBadges() {
                         <i class="bi bi-eye me-1"></i>View
                     </span>
                 </div>
-                ${msgBtnHtml}
             </div>
             <div class="team-card-active-indicator">
                 <i class="bi bi-check-circle-fill"></i> Showing ${count} ${count === 1 ? 'Request' : 'Requests'}
@@ -1016,15 +1011,6 @@ function setupPersonFilterListeners() {
     const container = document.getElementById('personBadgesContainer');
     if (container) {
         container.addEventListener('click', (e) => {
-            const msgBtn = e.target.closest('.dp-team-msg-btn');
-            if (msgBtn) {
-                e.preventDefault();
-                e.stopPropagation();
-                const person = msgBtn.getAttribute('data-msg-person');
-                if (person) openChatInbox(person);
-                return;
-            }
-
             const avatarImg = e.target.closest('.team-avatar img');
             if (avatarImg) {
                 e.preventDefault();

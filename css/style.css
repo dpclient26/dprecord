@@ -1033,27 +1033,6 @@ h6 {
     animation: badgePop 0.45s var(--ease-bounce);
 }
 
-.dp-team-msg-btn {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border-radius: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--dp-accent);
-    background: var(--dp-accent-soft);
-    border: 1px solid transparent;
-    transition: all var(--motion-fast) var(--ease-spring);
-}
-
-.dp-team-msg-btn:hover {
-    background: var(--dp-accent-gradient);
-    color: #ffffff;
-    transform: scale(1.08);
-}
-
 .dp-chat-modal-dialog {
     max-width: 920px;
 }
