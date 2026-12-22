@@ -35,3 +35,6 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 
 CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
+
+-- Optional manual migration for existing `requests` table (auto-applied by API if missing):
+-- ALTER TABLE requests ADD COLUMN remarks TEXT;

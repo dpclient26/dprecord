@@ -10,6 +10,22 @@ import {
     secureJson
 } from '../_lib/security.js';
 
+let remarksColumnReady = false;
+
+async function ensureRequestsRemarksColumn(db) {
+    if (remarksColumnReady) return;
+    try {
+        const info = await db.prepare('PRAGMA table_info(requests)').all();
+        const hasRemarks = (info.results || []).some((col) => col.name === 'remarks');
+        if (!hasRemarks) {
+            await db.prepare('ALTER TABLE requests ADD COLUMN remarks TEXT').run();
+        }
+        remarksColumnReady = true;
+    } catch (err) {
+        console.warn('Could not auto-migrate remarks column:', err.message);
+    }
+}
+
 function mapRecord(r) {
     return {
         'Reference Number/Ticket Number': r.ref_id,
@@ -25,6 +41,7 @@ function mapRecord(r) {
         'Analysis Outcome': r.analysis,
         'Status': r.status,
         'Savings': r.savings,
+        'Notes/Remarks': r.remarks || '',
         'Timestamp': toIST(r.timestamp)
     };
 }
@@ -95,6 +112,7 @@ export async function onRequest(context) {
         // GET: Fetch all records (scoped to own records for 'restricted' role)
         // ================================
         if (request.method === 'GET' && action === 'get') {
+            await ensureRequestsRemarksColumn(env.DB);
             const { results } = isRestricted
                 ? await env.DB.prepare(
                     'SELECT * FROM requests WHERE LOWER(TRIM(action_by)) IN (?, ?) ORDER BY id DESC'
@@ -110,6 +128,7 @@ export async function onRequest(context) {
         // GET: Fetch single record by ID
         // ================================
         if (request.method === 'GET' && action === 'get_one') {
+            await ensureRequestsRemarksColumn(env.DB);
             const id = url.searchParams.get('id');
             if (!id) {
                 return Response.json({ error: 'Missing id parameter.' }, { status: 400 });
@@ -153,7 +172,7 @@ export async function onRequest(context) {
             const fieldsToCheck = [
                 'Requested Department', 'Letter / Email Reference', 'Action Taken By',
                 'Problem Statement / Objective', 'Datasets Used', 'Received Count',
-                'Result Shared Mode', 'Analysis Outcome', 'Savings'
+                'Result Shared Mode', 'Analysis Outcome', 'Savings', 'Notes/Remarks'
             ];
             for (const field of fieldsToCheck) {
                 if (get(field).length > MAX_FIELD_LENGTH) {
@@ -181,12 +200,14 @@ export async function onRequest(context) {
 
                 const newRefId = year + String(nextCount).padStart(4, '0');
 
+                await ensureRequestsRemarksColumn(env.DB);
+
                 await env.DB.prepare(
                     `INSERT INTO requests
                     (ref_id, requested_dept, request_date, letter_ref, action_by, problem,
                      datasets, data_dump_date, received_count, shared_mode,
-                     analysis, status, savings, timestamp)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+                     analysis, status, savings, remarks, timestamp)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
                 ).bind(
                     newRefId,
                     get('Requested Department'),
@@ -201,6 +222,7 @@ export async function onRequest(context) {
                     get('Analysis Outcome'),
                     status,
                     get('Savings'),
+                    get('Notes/Remarks'),
                     nowIST()
                 ).run();
 
@@ -251,11 +273,13 @@ export async function onRequest(context) {
                 // Non-admins cannot reassign Action Taken By to another user
                 const actionBy = isAdmin ? get('Action Taken By') : existing.action_by;
 
+                await ensureRequestsRemarksColumn(env.DB);
+
                 await env.DB.prepare(
                     `UPDATE requests SET
                     requested_dept = ?, request_date = ?, letter_ref = ?, action_by = ?,
                     problem = ?, datasets = ?, data_dump_date = ?, received_count = ?,
-                    shared_mode = ?, analysis = ?, status = ?, savings = ?
+                    shared_mode = ?, analysis = ?, status = ?, savings = ?, remarks = ?
                     WHERE ref_id = ?`
                 ).bind(
                     get('Requested Department'),
@@ -270,6 +294,7 @@ export async function onRequest(context) {
                     get('Analysis Outcome'),
                     status,
                     get('Savings'),
+                    get('Notes/Remarks'),
                     originalId
                 ).run();
 

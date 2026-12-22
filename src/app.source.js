@@ -1527,7 +1527,7 @@ function populateForm(form, record) {
         'Requested Department', 'Request Date', 'Letter / Email Reference',
         'Action Taken By', 'Problem Statement / Objective', 'Datasets Used',
         'Date for Data Dump', 'Received Count', 'Result Shared Mode', 'Analysis Outcome',
-        'Status', 'Savings'
+        'Status', 'Savings', 'Notes/Remarks'
     ];
 
     fieldsToFill.forEach(field => {
