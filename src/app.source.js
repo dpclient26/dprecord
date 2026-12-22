@@ -580,6 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startISTClock();
     renderNavbarAvatar();
     setupChangePasswordModal();
+    fetchMemberAvatars();
     initChatMessaging();
 
     // Attach global logout button listeners (replaces inline onclick for CSP)
@@ -592,7 +593,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tableBody = document.getElementById('tableBody');
     if (tableBody) {
-        fetchMemberAvatars();
         loadFromCacheOrFetch();
         setupFilters();
         setupBadgeFilters();
@@ -769,6 +769,7 @@ async function fetchMemberAvatars() {
             memberAvatars = data.avatars;
             if (document.getElementById('personBadgesContainer')) renderPersonBadges();
             if (document.getElementById('tableBody') && allRecords.length > 0) renderTable();
+            if (document.getElementById('chatContactsList')) renderChatContacts();
         }
     } catch (err) {
         console.warn('Could not load member avatars:', err);
@@ -2142,6 +2143,9 @@ async function sendChatMessage() {
 async function openChatInbox(initialRecipient = '') {
     const modalEl = ensureChatInboxModal();
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    if (Object.keys(memberAvatars).length === 0) {
+        await fetchMemberAvatars();
+    }
     await loadChatContacts();
 
     if (initialRecipient) {
