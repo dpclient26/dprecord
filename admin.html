@@ -1,177 +1,243 @@
 <!doctype html>
-<html lang=en>
-<meta charset=UTF-8>
-<meta content="width=device-width,initial-scale=1" name=viewport>
-<script src=js/auth.js></script>
-<title>DeG-Data Purity-Admin Panel</title>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css rel=stylesheet crossorigin=anonymous
-    integrity=sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css rel=stylesheet>
-<link href=css/style.css rel=stylesheet>
+<html lang="en">
 
-<body class=bg-body-tertiary>
-    <nav class="fade-in bg-body border-bottom navbar navbar-expand-lg py-3">
-        <div class="container-fluid px-4"><a class="align-items-center d-flex gap-2 fw-bold navbar-brand text-body"
-                href=/index>
-                <div class="align-items-center d-flex justify-content-center p-1 rounded" style=width:32px;height:32px>
-                    <img alt=Logo src=images/Picture1.png style=width:50px;height:50px;object-fit:contain></div>  DeG -
-                Data Purity
-            </a><button class=navbar-toggler type=button aria-label="Toggle navigation" aria-controls=navbarContent
-                aria-expanded=false data-bs-target=#navbarContent data-bs-toggle=collapse><span
-                    class=navbar-toggler-icon></span></button>
-            <div class="collapse justify-content-center navbar-collapse" id=navbarContent>
-                <ul class="navbar-nav gap-3">
-                    <li class=nav-item><a class=nav-link href=/index>New Request Form</a>
-                    <li class=nav-item><a class=nav-link href=/form>Records</a>
-                    <li class=nav-item><a class="fw-semibold nav-link active bg-body-secondary px-3 rounded"
-                            href=/admin><i class="bi me-1 bi-shield-lock"></i>Admin Panel</a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="js/auth.js"></script>
+    <title>DeG-Data Purity-Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="dp-body">
+    <nav class="navbar navbar-expand-lg dp-navbar sticky-top">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index">
+                <div class="dp-brand-mark">
+                    <img alt="Logo" src="images/Picture1.png">
+                </div>
+                <span class="dp-brand-text">DeG <span class="dp-brand-sep">&middot;</span> Data Purity</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" aria-label="Toggle navigation" aria-controls="navbarContent"
+                aria-expanded="false" data-bs-target="#navbarContent" data-bs-toggle="collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-center" id="navbarContent">
+                <ul class="navbar-nav dp-nav-pills">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/index"><i class="bi bi-plus-square me-1"></i>New Request Form</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/form"><i class="bi bi-grid-1x2 me-1"></i>Records</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin"><i class="bi bi-shield-lock me-1"></i>Admin Panel</a>
+                    </li>
                 </ul>
             </div>
-            <div class="align-items-center d-flex gap-2 gap-md-3"><button class="btn btn-outline-secondary btn-sm"
-                    type=button id=themeToggle aria-label="Toggle dark mode" title="Toggle dark mode"><i
-                        class="bi bi-moon-fill" id=themeIcon></i></button> <button
-                    class="fw-semibold btn btn-sm btn-outline-danger logout-btn" type=button id=logoutBtn><i
-                        class="bi me-1 bi-box-arrow-right"></i> Logout</button>
-                <div class="align-items-center d-flex justify-content-center bg-dark overflow-hidden rounded-circle text-white"
-                    id=navProfileAvatar style=width:35px;height:35px><i class="bi bi-person"></i></div>
+
+            <div class="d-flex align-items-center gap-2 dp-nav-actions">
+                <button class="btn dp-icon-btn btn-sm" type="button" id="themeToggle" aria-label="Toggle dark mode"
+                    title="Toggle dark mode">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+                <button class="btn btn-sm dp-logout-btn logout-btn fw-semibold" type="button" id="logoutBtn">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
+                <div class="dp-nav-avatar" id="navProfileAvatar">
+                    <i class="bi bi-person"></i>
+                </div>
             </div>
         </div>
     </nav>
-    <div class="align-items-center d-flex gap-2 bg-body flex-wrap justify-content-between border-bottom px-4 py-2"><span
-            class="fw-semibold small align-items-center d-inline-flex text-body gap-1" id=userGreeting></span> <span
-            class="fw-semibold small align-items-center d-inline-flex text-body gap-2" id=istClock
-            style=font-variant-numeric:tabular-nums></span></div>
-    <div class="container-fluid fade-in px-3 px-md-4 py-4">
-        <div class="align-items-center d-flex justify-content-between flex-wrap gap-3 mb-4">
-            <div>
-                <p class="fw-semibold small text-secondary text-uppercase mb-1"><i
-                        class="bi me-1 bi-shield-lock-fill text-primary"></i> Administration
-                <h2 class="mb-0 fw-bold">User Access & Activity Logs</h2>
-                <p class="small text-muted mb-0">Create and manage team accounts, roles, and monitor user activity.
-            </div><button class="fw-semibold btn btn-primary px-3" type=button id=addUserBtn><i
-                    class="bi bi-person-plus-fill me-2"></i>Add New User</button>
-        </div>
-        <ul class="nav mb-4 nav-tabs" id=adminTabs role=tablist>
-            <li class=nav-item role=presentation><button class="fw-semibold nav-link active" type=button id=users-tab
-                    data-bs-target=#usersPane data-bs-toggle=tab role=tab><i class="bi me-1 bi-people"></i>Users <span
-                        class="badge ms-1 bg-primary-subtle text-primary" id=userCountBadge>0 Users</span></button>
-            <li class=nav-item role=presentation><button class="fw-semibold nav-link" type=button id=logs-tab
-                    data-bs-target=#logsPane data-bs-toggle=tab role=tab><i class="bi me-1 bi-journal-text"></i>Activity
-                    Logs <span class="badge ms-1 bg-secondary-subtle text-secondary" id=logCountBadge>0
-                        Events</span></button>
-        </ul>
-        <div class=tab-content>
-            <div class="fade tab-pane active show" id=usersPane role=tabpanel>
-                <div class="overflow-hidden bg-body rounded-3 shadow-sm">
-                    <div class=table-responsive>
-                        <table class="mb-0 align-middle table table-hover">
-                            <thead class=table-header-custom>
-                                <tr>
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3 px-4">ID
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Username
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Display Name
-                                        (Action Taken By)
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Role
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Status
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Last Updated
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3 px-4 text-end">
-                                        Actions
-                            <tbody id=usersTableBody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <div class="fade tab-pane" id=logsPane role=tabpanel>
-                <div
-                    class="align-items-center d-flex gap-2 bg-body flex-wrap justify-content-between mb-3 p-3 rounded-3 shadow-sm">
-                    <div class="d-flex gap-2 flex-wrap flex-grow-1"><input id=logUserFilter
-                            class="form-control bg-body-secondary border-0" placeholder="Filter by username..."
-                            style=max-width:260px> <select class="form-select bg-body-secondary border-0"
-                            id=logActionFilter style=max-width:220px>
-                            <option value="">All Actions
-                            <option value=login>Login
-                            <option value=login_failed>Login Failed
-                            <option value=add_record>Add Record
-                            <option value=update_record>Update Record
-                            <option value=create_user>Create User
-                            <option value=update_user>Update User
-                            <option value=delete_user>Delete User
-                        </select></div><button class="fw-semibold btn btn-sm btn-outline-secondary" type=button
-                        id=refreshLogsBtn><i class="bi me-1 bi-arrow-clockwise"></i>Refresh Logs</button>
-                </div>
-                <div class="overflow-hidden bg-body rounded-3 shadow-sm">
-                    <div class=table-responsive>
-                        <table class="mb-0 align-middle table table-hover">
-                            <thead class=table-header-custom>
-                                <tr>
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3 px-4">Timestamp
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Username
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Action
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Target
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3">Details
-                                    <th class="fw-semibold small text-secondary text-uppercase py-3 px-4">IP Address
-                            <tbody id=logsTableBody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+
+    <div class="dp-telemetry-bar">
+        <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="dp-greeting-pill" id="userGreeting"></span>
+            <span class="dp-clock-pill" id="istClock"></span>
         </div>
     </div>
-    <div class="fade modal" id=userModal aria-hidden=true tabindex=-1>
-        <div class="modal-dialog modal-dialog-centered">
-            <div class=modal-content>
-                <form id=userForm>
-                    <div class=modal-header>
-                        <h5 class="modal-title fw-bold" id=userModalTitle>Add New User</h5><button class=btn-close
-                            type=button aria-label=Close data-bs-dismiss=modal></button>
+
+    <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+        <div class="dp-page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+            <div>
+                <span class="dp-eyebrow-pill mb-2">
+                    <i class="bi bi-shield-lock-fill"></i> Administration
+                </span>
+                <h2 class="mb-1 fw-bold">User Access &amp; Activity Logs</h2>
+                <p class="small text-secondary mb-0">Create and manage team accounts, roles, and monitor user activity.
+                </p>
+            </div>
+            <button class="btn btn-primary dp-btn-primary fw-semibold px-3 py-2" type="button" id="addUserBtn">
+                <i class="bi bi-person-plus-fill me-2"></i>Add New User
+            </button>
+        </div>
+
+        <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="fw-semibold nav-link active" type="button" id="users-tab" data-bs-target="#usersPane"
+                    data-bs-toggle="tab" role="tab">
+                    <i class="bi me-1 bi-people"></i>Users
+                    <span class="badge ms-1 bg-primary-subtle text-primary" id="userCountBadge">0 Users</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="fw-semibold nav-link" type="button" id="logs-tab" data-bs-target="#logsPane"
+                    data-bs-toggle="tab" role="tab">
+                    <i class="bi me-1 bi-journal-text"></i>Activity Logs
+                    <span class="badge ms-1 bg-secondary-subtle text-secondary" id="logCountBadge">0 Events</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="fade tab-pane active show" id="usersPane" role="tabpanel">
+                <div class="dp-surface-card dp-table-card overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="mb-0 align-middle table table-hover">
+                            <thead class="table-header-custom">
+                                <tr>
+                                    <th class="fw-semibold small text-uppercase py-3 px-4">ID</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Username</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Display Name (Action Taken By)
+                                    </th>
+                                    <th class="fw-semibold small text-uppercase py-3">Role</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Status</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Last Updated</th>
+                                    <th class="fw-semibold small text-uppercase py-3 px-4 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
                     </div>
-                    <div class=modal-body><input id=editUserId type=hidden>
-                        <div class=mb-3><label class="fw-semibold small form-label" for=modalUsername>Username <span
-                                    class=text-danger>*</span></label> <input id=modalUsername class=form-control
-                                placeholder="e.g. akash" required></div>
-                        <div class=mb-3><label class="fw-semibold small form-label" for=modalDisplayName>Display Name
-                                (must match "Action Taken By") <span class=text-danger>*</span></label> <input
-                                id=modalDisplayName class=form-control placeholder="e.g. Akash Karmegam" required
-                                list=teamMemberSuggestions><datalist id=teamMemberSuggestions>
-                                <option value="Akash Karmegam">
-                                <option value="Ganesh Velu">
-                                <option value=Kalaivanan>
-                                <option value="Martina Maria Pushpam">
-                                <option value=Mohan>
-                                <option value="Nivas Saravana">
-                                <option value=Praveenraj>
-                                <option value=Swathi>
-                            </datalist></div>
-                        <div class=mb-3><label class="fw-semibold small form-label" for=modalPassword>Password</label>
-                            <input id=modalPassword class=form-control autocomplete=new-password type=password>
-                            <div class="small form-text" id=passwordHelp>Min 8 chars with uppercase, lowercase, and a
+                </div>
+            </div>
+
+            <div class="fade tab-pane" id="logsPane" role="tabpanel">
+                <div class="dp-surface-card d-flex align-items-center flex-wrap justify-content-between gap-2 mb-3 p-3">
+                    <div class="d-flex gap-2 flex-wrap flex-grow-1">
+                        <input id="logUserFilter" class="form-control" placeholder="Filter by username..."
+                            style="max-width:260px">
+                        <select class="form-select" id="logActionFilter" style="max-width:220px">
+                            <option value="">All Actions</option>
+                            <option value="login">Login</option>
+                            <option value="login_failed">Login Failed</option>
+                            <option value="add_record">Add Record</option>
+                            <option value="update_record">Update Record</option>
+                            <option value="create_user">Create User</option>
+                            <option value="update_user">Update User</option>
+                            <option value="delete_user">Delete User</option>
+                        </select>
+                    </div>
+                    <button class="fw-semibold btn btn-sm dp-btn-ghost px-3 py-2" type="button" id="refreshLogsBtn">
+                        <i class="bi me-1 bi-arrow-clockwise"></i>Refresh Logs
+                    </button>
+                </div>
+
+                <div class="dp-surface-card dp-table-card overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="mb-0 align-middle table table-hover">
+                            <thead class="table-header-custom">
+                                <tr>
+                                    <th class="fw-semibold small text-uppercase py-3 px-4">Timestamp</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Username</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Action</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Target</th>
+                                    <th class="fw-semibold small text-uppercase py-3">Details</th>
+                                    <th class="fw-semibold small text-uppercase py-3 px-4">IP Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="fade modal" id="userModal" aria-hidden="true" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content dp-modal-content">
+                <form id="userForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="userModalTitle">Add New User</h5>
+                        <button class="btn-close" type="button" aria-label="Close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input id="editUserId" type="hidden">
+                        <div class="mb-3">
+                            <label class="fw-semibold small form-label" for="modalUsername">Username <span
+                                    class="text-danger">*</span></label>
+                            <input id="modalUsername" class="form-control" placeholder="e.g. akash" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-semibold small form-label" for="modalDisplayName">Display Name (must match
+                                "Action Taken By") <span class="text-danger">*</span></label>
+                            <input id="modalDisplayName" class="form-control" placeholder="e.g. Akash Karmegam" required
+                                list="teamMemberSuggestions">
+                            <datalist id="teamMemberSuggestions">
+                                <option value="Akash Karmegam"></option>
+                                <option value="Ganesh Velu"></option>
+                                <option value="Kalaivanan"></option>
+                                <option value="Martina Maria Pushpam"></option>
+                                <option value="Mohan"></option>
+                                <option value="Nivas Saravana"></option>
+                                <option value="Praveenraj"></option>
+                                <option value="Swathi"></option>
+                            </datalist>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-semibold small form-label" for="modalPassword">Password</label>
+                            <input id="modalPassword" class="form-control" autocomplete="new-password" type="password">
+                            <div class="small form-text" id="passwordHelp">Min 8 chars with uppercase, lowercase, and a
                                 number.</div>
                         </div>
-                        <div class="g-3 row">
-                            <div class=col-md-6><label class="fw-semibold small form-label" for=modalRole>Role</label>
-                                <select class=form-select id=modalRole>
-                                    <option value=user>User (Edit own, View others)
-                                    <option value=restricted>Restricted User (Own records only)
-                                    <option value=admin>Admin (Full access)
-                                </select></div>
-                            <div class="col-md-6 d-none" id=modalStatusGroup><label class="fw-semibold small form-label"
-                                    for=modalStatus>Status</label> <select class=form-select id=modalStatus>
-                                    <option value=active>Active
-                                    <option value=inactive>Inactive
-                                </select></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="fw-semibold small form-label" for="modalRole">Role</label>
+                                <select class="form-select" id="modalRole">
+                                    <option value="user">User (Edit own, View others)</option>
+                                    <option value="restricted">Restricted User (Own records only)</option>
+                                    <option value="admin">Admin (Full access)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 d-none" id="modalStatusGroup">
+                                <label class="fw-semibold small form-label" for="modalStatus">Status</label>
+                                <select class="form-select" id="modalStatus">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                    <div class=modal-footer><button class="btn btn-outline-secondary" type=button
-                            data-bs-dismiss=modal>Cancel</button> <button class="fw-semibold btn btn-primary"
-                            type=submit id=saveUserBtn>Save User</button></div>
+                    <div class="modal-footer">
+                        <button class="btn dp-btn-ghost" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="fw-semibold btn btn-primary dp-btn-primary" type="submit" id="saveUserBtn">Save
+                            User</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
-    <footer class="align-items-center d-flex justify-content-between bg-body px-4 border-top mt-auto py-3"><span
-            class="small text-muted">© 2026 DeG-Data Purity.</span> <span class="fw-semibold small text-success"><i
-                class="bi me-1 bi-circle-fill" style=font-size:8px></i> Created By NS</span></footer>
-    <div class=toast-container id=toastContainer aria-atomic=true aria-live=polite></div>
-    <script src=https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js crossorigin=anonymous
-        integrity=sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL></script>
-    <script src=js/admin.js></script>
+
+    <footer class="dp-footer mt-auto">
+        <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="small text-secondary">&copy; 2026 DeG-Data Purity.</span>
+            <span class="fw-semibold small text-success d-inline-flex align-items-center gap-2">
+                <i class="bi bi-circle-fill" style="font-size:8px"></i> Created By NS
+            </span>
+        </div>
+    </footer>
+
+    <div class="toast-container" id="toastContainer" aria-atomic="true" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

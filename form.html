@@ -1,215 +1,298 @@
 ﻿<!doctype html>
-<html lang=en>
-<meta charset=UTF-8>
-<meta content="width=device-width,initial-scale=1" name=viewport>
-<script src=js/auth.js></script>
-<title>DeG-Data Purity-Record Request</title>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css rel=stylesheet crossorigin=anonymous
-    integrity=sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css rel=stylesheet>
-<link href=css/style.css rel=stylesheet>
+<html lang="en">
 
-<body class=bg-body-tertiary>
-    <nav class="bg-body py-3 border-bottom fade-in navbar navbar-expand-lg">
-        <div class="container-fluid px-4"><a class="align-items-center d-flex gap-2 fw-bold navbar-brand text-body"
-                href=/index>
-                <div class="align-items-center d-flex justify-content-center p-1 rounded" style=width:32px;height:32px>
-                    <img alt=Logo src=images/Picture1.png style=width:50px;height:50px;object-fit:contain></div>  DeG -
-                Data Purity
-            </a><button class=navbar-toggler type=button aria-label="Toggle navigation" aria-controls=navbarContent
-                aria-expanded=false data-bs-target=#navbarContent data-bs-toggle=collapse><span
-                    class=navbar-toggler-icon></span></button>
-            <div class="collapse justify-content-center navbar-collapse" id=navbarContent>
-                <ul class="navbar-nav gap-3">
-                    <li class=nav-item><a class=nav-link href=/index>New Request Form</a>
-                    <li class=nav-item><a class="fw-semibold px-3 active bg-body-secondary nav-link rounded"
-                            href=/form>Records</a>
-                    <li class="nav-item admin-only-nav d-none"><a class=nav-link href=/admin><i
-                                class="bi me-1 bi-shield-lock"></i>Admin Panel</a>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="js/auth.js"></script>
+    <title>DeG-Data Purity-Record Request</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="dp-body">
+    <nav class="navbar navbar-expand-lg dp-navbar sticky-top">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/index">
+                <div class="dp-brand-mark">
+                    <img alt="Logo" src="images/Picture1.png">
+                </div>
+                <span class="dp-brand-text">DeG <span class="dp-brand-sep">&middot;</span> Data Purity</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" aria-label="Toggle navigation" aria-controls="navbarContent"
+                aria-expanded="false" data-bs-target="#navbarContent" data-bs-toggle="collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-center" id="navbarContent">
+                <ul class="navbar-nav dp-nav-pills">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/index"><i class="bi bi-plus-square me-1"></i>New Request Form</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/form"><i class="bi bi-grid-1x2 me-1"></i>Records</a>
+                    </li>
+                    <li class="nav-item admin-only-nav d-none">
+                        <a class="nav-link" href="/admin"><i class="bi bi-shield-lock me-1"></i>Admin Panel</a>
+                    </li>
                 </ul>
             </div>
-            <div class="align-items-center d-flex gap-2 gap-md-3"><button class="btn btn-sm btn-outline-secondary"
-                    type=button id=changePasswordBtn title="Change Password" aria-label="Change Password"><i
-                        class="bi bi-key-fill"></i></button> <button class="btn btn-sm btn-outline-secondary"
-                    type=button id=themeToggle title="Toggle dark mode" aria-label="Toggle dark mode"><i
-                        class="bi bi-moon-fill" id=themeIcon></i></button> <button
-                    class="fw-semibold btn btn-sm btn-outline-danger logout-btn" type=button id=logoutBtn><i
-                        class="bi me-1 bi-box-arrow-right"></i> Logout</button>
-                <div class="align-items-center d-flex justify-content-center bg-dark overflow-hidden rounded-circle text-white"
-                    id=navProfileAvatar style=width:35px;height:35px title="Account Settings & Profile Photo"><i
-                        class="bi bi-person"></i></div>
+
+            <div class="d-flex align-items-center gap-2 dp-nav-actions">
+                <button class="btn dp-icon-btn btn-sm" type="button" id="changePasswordBtn" title="Change Password"
+                    aria-label="Change Password">
+                    <i class="bi bi-key-fill"></i>
+                </button>
+                <button class="btn dp-icon-btn btn-sm" type="button" id="themeToggle" title="Toggle dark mode"
+                    aria-label="Toggle dark mode">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+                <button class="btn btn-sm dp-logout-btn logout-btn fw-semibold" type="button" id="logoutBtn">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
+                <div class="dp-nav-avatar" id="navProfileAvatar" title="Account Settings &amp; Profile Photo">
+                    <i class="bi bi-person"></i>
+                </div>
             </div>
         </div>
     </nav>
-    <div class="align-items-center d-flex gap-2 flex-wrap justify-content-between bg-body border-bottom px-4 py-2"><span
-            class="small fw-semibold align-items-center d-inline-flex text-body gap-1" id=userGreeting></span> <span
-            class="small fw-semibold align-items-center d-inline-flex text-body gap-2" id=istClock
-            style=font-variant-numeric:tabular-nums></span></div>
-    <div class="container-fluid fade-in px-3 px-md-4 py-3 py-md-4">
-        <div class="align-items-center d-flex justify-content-between flex-wrap gap-3 mb-3">
+
+    <div class="dp-telemetry-bar">
+        <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="dp-greeting-pill" id="userGreeting"></span>
+            <span class="dp-clock-pill" id="istClock"></span>
+        </div>
+    </div>
+
+    <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+        <div class="dp-page-header d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
             <div>
-                <p class="small fw-semibold text-secondary text-uppercase mb-1"><i
-                        class="bi me-1 text-primary bi-circle-fill" style=font-size:8px></i> Data Purity Repository
-                <h2 class="fw-bold mb-0">All Data Requests</h2>
-                <p class="small text-muted mb-0">Overview of submitted requests, team summary, and real-time status.
+                <span class="dp-eyebrow-pill mb-2">
+                    <i class="bi bi-database-check"></i> Data Purity Repository
+                </span>
+                <h2 class="fw-bold mb-1">All Data Requests</h2>
+                <p class="small text-secondary mb-0">Overview of submitted requests, team summary, and real-time status.
+                </p>
             </div>
-            <div class="align-items-center d-flex gap-2"><button
-                    class="fw-semibold btn btn-sm px-3 btn-outline-secondary" type=button id=refreshDataBtn
-                    title="Refresh data from database"><i class="bi me-1 bi-arrow-clockwise"></i> Refresh</button></div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn dp-btn-ghost btn-sm fw-semibold px-3 py-2" type="button" id="refreshDataBtn"
+                    title="Refresh data from database">
+                    <i class="bi me-1 bi-arrow-clockwise"></i> Refresh Data
+                </button>
+            </div>
         </div>
-        <div class="bg-body shadow-sm rounded-3 mb-4 p-3 analytics-dashboard-card border-0 card p-md-4">
-            <div class="g-4 row">
+
+        <div class="card dp-surface-card analytics-dashboard-card p-3 p-md-4 mb-4">
+            <div class="row g-4">
                 <div class="col-12 col-lg-5 col-xl-5 status-analysis-col">
-                    <div class="align-items-center d-flex justify-content-between mb-3"><span
-                            class="small text-secondary text-uppercase fw-bold"><i
-                                class="bi me-1 text-primary bi-pie-chart-fill"></i> Status Distribution </span><span
-                            class="small text-secondary badge bg-body-secondary" id=statusScopeBadge>All Requests</span>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span
+                            class="small text-secondary text-uppercase fw-bold d-inline-flex align-items-center gap-2">
+                            <i class="bi text-primary bi-pie-chart-fill"></i> Status Distribution
+                        </span>
+                        <span class="dp-scope-pill" id="statusScopeBadge">All Requests</span>
                     </div>
-                    <div class=stats-panel>
-                        <div class="pie-chart-wrapper flex-shrink-0" title="Status Distribution"><canvas
-                                aria-label="Status Distribution Pie Chart" height=130 id=statusPieChart role=img
-                                width=130></canvas></div>
-                        <div class="flex-grow-1 stats-badges"><span
-                                class="bg-body shadow-sm badge border px-3 py-2 rounded-pill stat-badge text-body"
-                                data-filter=all role=button title="Click to view all records">TOTAL <span
-                                    class="fw-bold ms-1" id=totalCount>0</span> </span><span
-                                class="bg-body shadow-sm badge border px-3 py-2 rounded-pill stat-badge border-success-subtle text-success"
-                                data-filter=Completed role=button title="Click to filter by Completed"><i
-                                    class="bi me-1 bi-check-circle-fill"></i>COMPLETED <span class="fw-bold ms-1"
-                                    id=completedCount>0</span> </span><span
-                                class="bg-body shadow-sm badge border px-3 py-2 rounded-pill stat-badge border-primary-subtle text-primary"
-                                data-filter="In Progress" role=button title="Click to filter by In Progress"><i
-                                    class="bi me-1 bi-arrow-repeat"></i>IN PROGRESS <span class="fw-bold ms-1"
-                                    id=inProgressCount>0</span> </span><span
-                                class="bg-body shadow-sm badge border px-3 py-2 rounded-pill stat-badge border-danger-subtle text-danger"
-                                data-filter=Pending role=button title="Click to filter by Pending"><i
-                                    class="bi me-1 bi-clock-fill"></i>PENDING <span class="fw-bold ms-1"
-                                    id=pendingCount>0</span></span></div>
+                    <div class="stats-panel">
+                        <div class="pie-chart-wrapper flex-shrink-0" title="Status Distribution">
+                            <canvas aria-label="Status Distribution Pie Chart" height="130" id="statusPieChart"
+                                role="img" width="130"></canvas>
+                        </div>
+                        <div class="flex-grow-1 stats-badges">
+                            <span class="badge rounded-pill stat-badge dp-stat-total" data-filter="all" role="button"
+                                title="Click to view all records">
+                                TOTAL <span class="fw-bold ms-1" id="totalCount">0</span>
+                            </span>
+                            <span class="badge rounded-pill stat-badge dp-stat-completed" data-filter="Completed"
+                                role="button" title="Click to filter by Completed">
+                                <i class="bi me-1 bi-check-circle-fill"></i>COMPLETED <span class="fw-bold ms-1"
+                                    id="completedCount">0</span>
+                            </span>
+                            <span class="badge rounded-pill stat-badge dp-stat-progress" data-filter="In Progress"
+                                role="button" title="Click to filter by In Progress">
+                                <i class="bi me-1 bi-arrow-repeat"></i>IN PROGRESS <span class="fw-bold ms-1"
+                                    id="inProgressCount">0</span>
+                            </span>
+                            <span class="badge rounded-pill stat-badge dp-stat-pending" data-filter="Pending"
+                                role="button" title="Click to filter by Pending">
+                                <i class="bi me-1 bi-clock-fill"></i>PENDING <span class="fw-bold ms-1"
+                                    id="pendingCount">0</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
-                <div class="col-12 border-start-lg col-lg-7 col-xl-7 team-workload-col">
-                    <div class="align-items-center d-flex gap-2 flex-wrap justify-content-between mb-3">
-                        <div class="align-items-center d-flex gap-2 flex-wrap"><span
-                                class="small text-secondary text-uppercase fw-bold"><i
-                                    class="bi me-1 text-primary bi-people-fill"></i> Team Summary </span><span
-                                class="small badge bg-primary-subtle border border-primary-subtle rounded-pill text-primary"
-                                id=teamMemberCountBadge>0 Members</span> <span
-                                class="small text-muted d-none d-sm-inline" style=font-size:.72rem>• Click member to
-                                view count & requests</span></div><button
-                            class="btn btn-sm btn-outline-primary px-2 py-0 d-none rounded-pill" type=button
-                            id=clearPersonFilterBtn style=font-size:.75rem><i class="bi me-1 bi-x"></i>Show All
-                            Members</button>
+
+                <div class="col-12 col-lg-7 col-xl-7 border-start-lg team-workload-col">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span
+                                class="small text-secondary text-uppercase fw-bold d-inline-flex align-items-center gap-2">
+                                <i class="bi text-primary bi-people-fill"></i> Team Summary
+                            </span>
+                            <span class="dp-scope-pill" id="teamMemberCountBadge">0 Members</span>
+                            <span class="small text-secondary d-none d-sm-inline" style="font-size:.74rem">&bull; Click
+                                member to view count &amp; requests</span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary px-2 py-0 d-none rounded-pill" type="button"
+                            id="clearPersonFilterBtn" style="font-size:.75rem">
+                            <i class="bi me-1 bi-x"></i>Show All Members
+                        </button>
                     </div>
-                    <div class="person-chips-grid team-summary-grid" id=personBadgesContainer></div>
+                    <div class="person-chips-grid team-summary-grid" id="personBadgesContainer"></div>
                 </div>
             </div>
         </div>
-        <div class="align-items-center d-flex justify-content-between mb-3 alert alert-primary d-none px-3 py-2 rounded-3"
-            id=activePersonFilterBanner role=alert>
-            <div class="align-items-center d-flex gap-2 flex-wrap"><i
-                    class="bi text-primary bi-person-check-fill fs-5"></i> <span class=small>Showing requests handled
-                    by: <strong class=text-primary id=activePersonFilterName></strong></span> <span
-                    class="bg-primary badge ms-2 rounded-pill text-white" id=activePersonFilterCount>0 requests</span>
-            </div><button class="fw-semibold btn btn-sm btn-outline-primary px-2 py-0" type=button
-                id=dismissPersonFilterBtn title="Clear member filter"><i class="bi me-1 bi-x-circle"></i>View All
-                Members</button>
+
+        <div class="alert alert-primary d-none d-flex align-items-center justify-content-between mb-3 px-3 py-2 rounded-3 dp-filter-banner"
+            id="activePersonFilterBanner" role="alert">
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <i class="bi text-primary bi-person-check-fill fs-5"></i>
+                <span class="small">Showing requests handled by: <strong class="text-primary"
+                        id="activePersonFilterName"></strong></span>
+                <span class="badge bg-primary ms-2 rounded-pill text-white" id="activePersonFilterCount">0
+                    requests</span>
+            </div>
+            <button class="btn btn-sm btn-outline-primary fw-semibold px-2 py-0" type="button"
+                id="dismissPersonFilterBtn" title="Clear member filter">
+                <i class="bi me-1 bi-x-circle"></i>View All Members
+            </button>
         </div>
-        <div
-            class="align-items-center d-flex justify-content-between flex-wrap bg-body gap-3 mb-4 p-3 rounded-3 shadow-sm toolbar-wrapper">
-            <div class="input-group w-50"><span class="bg-body-secondary border-0 input-group-text"><i
-                        class="bi bi-search text-muted"></i></span> <input
-                    class="form-control bg-body-secondary border-0" id=searchInput
-                    placeholder="Search by department, reference, or ticket number..."></div>
-            <div class="d-flex gap-2 flex-wrap">
-                <div class="btn-group filter-group p-1 rounded" id=filterGroup role=group><button
-                        class="fw-semibold btn btn-sm px-3 active btn-filter" type=button data-filter=all>All</button>
-                    <button class="btn btn-sm px-3 btn-filter" type=button data-filter=Pending>Pending</button> <button
-                        class="btn btn-sm px-3 btn-filter" type=button data-filter="In Progress">In Progress</button>
-                    <button class="btn btn-sm px-3 btn-filter" type=button data-filter=Completed>Completed</button>
-                </div><button class="fw-semibold btn px-3 btn-outline-success" type=button id=downloadBtn><i
-                        class="bi me-1 bi-download"></i> Export CSV</button> <a
-                    class="fw-semibold btn px-3 btn-outline-primary" href=/index><i class="bi me-1 bi-plus-lg"></i> Add
-                    New Request</a>
+
+        <div class="dp-surface-card toolbar-wrapper mb-4 p-3">
+            <div class="input-group dp-search-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" id="searchInput"
+                    placeholder="Search by department, reference, or ticket number...">
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="btn-group filter-group p-1" id="filterGroup" role="group">
+                    <button class="btn btn-sm px-3 active btn-filter fw-semibold" type="button"
+                        data-filter="all">All</button>
+                    <button class="btn btn-sm px-3 btn-filter" type="button" data-filter="Pending">Pending</button>
+                    <button class="btn btn-sm px-3 btn-filter" type="button" data-filter="In Progress">In
+                        Progress</button>
+                    <button class="btn btn-sm px-3 btn-filter" type="button" data-filter="Completed">Completed</button>
+                </div>
+                <button class="btn dp-btn-success fw-semibold px-3" type="button" id="downloadBtn">
+                    <i class="bi me-1 bi-download"></i>Export CSV
+                </button>
+                <a class="btn btn-primary dp-btn-primary fw-semibold px-3" href="/index">
+                    <i class="bi me-1 bi-plus-lg"></i>Add New Request
+                </a>
             </div>
         </div>
-        <div class="bg-body shadow-sm rounded-3 overflow-hidden">
-            <div class=table-responsive>
-                <table class="mb-0 align-middle table table-hover">
-                    <thead class=table-header-custom>
+
+        <div class="dp-surface-card dp-table-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-header-custom">
                         <tr>
-                            <th class="small fw-semibold text-secondary text-uppercase py-3 px-4">Reference Number
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Requested Dept
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Request Date
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Letter/Email Ref
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Action Taken By
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Problem Statement
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Received Count
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Result Shared Mode
-                            <th class="small fw-semibold text-secondary text-uppercase py-3">Status
-                            <th class="small fw-semibold text-secondary text-uppercase py-3 px-4 text-end">Actions
-                    <tbody id=tableBody>
+                            <th class="small fw-semibold text-uppercase py-3 px-4">Reference Number</th>
+                            <th class="small fw-semibold text-uppercase py-3">Requested Dept</th>
+                            <th class="small fw-semibold text-uppercase py-3">Request Date</th>
+                            <th class="small fw-semibold text-uppercase py-3">Letter/Email Ref</th>
+                            <th class="small fw-semibold text-uppercase py-3">Action Taken By</th>
+                            <th class="small fw-semibold text-uppercase py-3">Problem Statement</th>
+                            <th class="small fw-semibold text-uppercase py-3">Received Count</th>
+                            <th class="small fw-semibold text-uppercase py-3">Result Shared Mode</th>
+                            <th class="small fw-semibold text-uppercase py-3">Status</th>
+                            <th class="small fw-semibold text-uppercase py-3 px-4 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
                 </table>
             </div>
-            <div class="align-items-center d-flex justify-content-between border-top p-3"><span class="small text-muted"
-                    id=paginationText>Showing 0 to 0 of 0 requests</span>
-                <nav>
-                    <ul class="mb-0 pagination pagination-sm" id=paginationControls></ul>
+            <div
+                class="dp-table-footer d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 border-top">
+                <span class="small text-secondary" id="paginationText">Showing 0 to 0 of 0 requests</span>
+                <nav aria-label="Records pagination">
+                    <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
                 </nav>
             </div>
         </div>
-    </div>
-    <footer class="align-items-center d-flex justify-content-between bg-body px-4 border-top mt-auto py-3"><span
-            class="small text-muted">© 2026 DeG-Data Purity.</span> <span class="small fw-semibold text-success"><i
-                class="bi me-1 bi-circle-fill" style=font-size:8px></i> Created By NS</span></footer>
-    <div class="fade modal" id=changePasswordModal aria-hidden=true tabindex=-1>
+    </main>
+
+    <footer class="dp-footer mt-auto">
+        <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <span class="small text-secondary">&copy; 2026 DeG-Data Purity.</span>
+            <span class="small fw-semibold text-success d-inline-flex align-items-center gap-2">
+                <i class="bi bi-circle-fill" style="font-size:8px"></i> Created By NS
+            </span>
+        </div>
+    </footer>
+
+    <div class="fade modal" id="changePasswordModal" aria-hidden="true" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class=modal-content>
-                <form id=changePasswordForm>
-                    <div class=modal-header>
+            <div class="modal-content dp-modal-content">
+                <form id="changePasswordForm">
+                    <div class="modal-header">
                         <h5 class="fw-bold modal-title"><i class="bi text-primary bi-person-gear me-2"></i>Account
-                            Settings</h5><button class=btn-close type=button aria-label=Close
-                            data-bs-dismiss=modal></button>
+                            Settings</h5>
+                        <button class="btn-close" type="button" aria-label="Close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class=modal-body>
+                    <div class="modal-body">
                         <div class="align-items-center d-flex gap-3 mb-3 border-bottom pb-3">
                             <div class="align-items-center d-flex justify-content-center bg-dark overflow-hidden rounded-circle text-white flex-shrink-0"
-                                id=cpAvatarPreview style=width:60px;height:60px><i class="bi bi-person fs-3"></i></div>
-                            <div class=flex-grow-1><label class="small fw-semibold form-label mb-1"
-                                    for=cpAvatarFile>Profile Picture</label>
-                                <div class="align-items-center d-flex gap-2 flex-wrap"><input
-                                        class="form-control form-control-sm" id=cpAvatarFile type=file accept=image/*
-                                        style=max-width:220px> <button class="btn btn-sm btn-outline-danger d-none"
-                                        type=button id=cpRemoveAvatarBtn>Remove</button></div>
+                                id="cpAvatarPreview" style="width:60px;height:60px">
+                                <i class="bi bi-person fs-3"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <label class="small fw-semibold form-label mb-1" for="cpAvatarFile">Profile
+                                    Picture</label>
+                                <div class="align-items-center d-flex gap-2 flex-wrap">
+                                    <input class="form-control form-control-sm" id="cpAvatarFile" type="file"
+                                        accept="image/*" style="max-width:220px">
+                                    <button class="btn btn-sm btn-outline-danger d-none" type="button"
+                                        id="cpRemoveAvatarBtn">Remove</button>
+                                </div>
                             </div>
                         </div>
-                        <div class=mb-3><label class="small fw-semibold form-label" for=cpUsername>Username</label>
-                            <input class=form-control id=cpUsername autocomplete=username required>
-                            <div class="small form-text" id=cpUsernameFeedback></div>
+                        <div class="mb-3">
+                            <label class="small fw-semibold form-label" for="cpUsername">Username</label>
+                            <input class="form-control" id="cpUsername" autocomplete="username" required>
+                            <div class="small form-text" id="cpUsernameFeedback"></div>
                         </div>
-                        <div class=mb-3><label class="small fw-semibold form-label" for=cpDisplayName>Display Name
-                                (Action Taken By)</label> <input class="form-control bg-body-secondary" id=cpDisplayName
-                                readonly disabled></div>
-                        <div class=mb-3><label class="small fw-semibold form-label" for=cpCurrentPassword>Current
-                                Password <span class="text-muted fw-normal">(required to change username or
-                                    password)</span></label> <input class=form-control id=cpCurrentPassword
-                                autocomplete=current-password type=password></div>
-                        <div class=mb-3><label class="small fw-semibold form-label" for=cpNewPassword>New Password <span
-                                    class="text-muted fw-normal">(optional)</span></label> <input class=form-control
-                                id=cpNewPassword autocomplete=new-password type=password>
+                        <div class="mb-3">
+                            <label class="small fw-semibold form-label" for="cpDisplayName">Display Name (Action Taken
+                                By)</label>
+                            <input class="form-control" id="cpDisplayName" readonly disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-semibold form-label" for="cpCurrentPassword">Current Password <span
+                                    class="text-secondary fw-normal">(required to change username or
+                                    password)</span></label>
+                            <input class="form-control" id="cpCurrentPassword" autocomplete="current-password"
+                                type="password">
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-semibold form-label" for="cpNewPassword">New Password <span
+                                    class="text-secondary fw-normal">(optional)</span></label>
+                            <input class="form-control" id="cpNewPassword" autocomplete="new-password" type="password">
                             <div class="small form-text">Min 8 chars with uppercase, lowercase, and a number.</div>
                         </div>
-                        <div class=mb-2><label class="small fw-semibold form-label" for=cpConfirmPassword>Confirm New
-                                Password</label> <input class=form-control id=cpConfirmPassword
-                                autocomplete=new-password type=password></div>
+                        <div class="mb-2">
+                            <label class="small fw-semibold form-label" for="cpConfirmPassword">Confirm New
+                                Password</label>
+                            <input class="form-control" id="cpConfirmPassword" autocomplete="new-password"
+                                type="password">
+                        </div>
                     </div>
-                    <div class=modal-footer><button class="btn btn-outline-secondary" type=button
-                            data-bs-dismiss=modal>Cancel</button> <button class="fw-semibold btn btn-primary"
-                            type=submit id=cpSaveBtn>Save Changes</button></div>
+                    <div class="modal-footer">
+                        <button class="btn dp-btn-ghost" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="fw-semibold btn btn-primary dp-btn-primary" type="submit" id="cpSaveBtn">Save
+                            Changes</button>
+                    </div>
                 </form>
             </div>
         </div>
     </div>
-    <div class=toast-container id=toastContainer aria-atomic=true aria-live=polite></div>
-    <script src=https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js crossorigin=anonymous
-        integrity=sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL></script>
-    <script src=js/app.js></script>
+
+    <div class="toast-container" id="toastContainer" aria-atomic="true" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

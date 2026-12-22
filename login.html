@@ -1,45 +1,81 @@
 ﻿<!doctype html>
-<html lang=en>
-<meta charset=UTF-8>
-<meta content="width=device-width,initial-scale=1" name=viewport>
-<title>Data Purity Tickets - Login</title>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css rel=stylesheet crossorigin=anonymous
-    integrity=sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN>
-<link href=https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css rel=stylesheet>
-<link href=css/style.css rel=stylesheet>
+<html lang="en">
 
-<body class="bg-body-tertiary login-wrapper">
-    <div class="end-0 m-3 position-absolute top-0"><button
-            class="btn btn-outline-secondary btn-sm px-3 py-1 rounded-pill" id=themeToggle type=button
-            aria-label="Toggle dark mode" title="Toggle dark mode"><i class="bi bi-moon-fill" id=themeIcon></i></button>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data Purity Tickets - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+</head>
+
+<body class="dp-body login-wrapper">
+    <div class="dp-ambient-orbs" aria-hidden="true">
+        <span class="dp-orb dp-orb-1"></span>
+        <span class="dp-orb dp-orb-2"></span>
+        <span class="dp-orb dp-orb-3"></span>
     </div>
-    <div class=login-card>
-        <div class="mb-4 text-center">
-            <div class="justify-content-center align-items-center d-inline-flex mb-2 p-1 rounded"
-                style=width:48px;height:48px><img alt=Logo src=images/Picture1.png
-                    style=width:48px;height:48px;object-fit:contain></div>
-            <h4 class=fw-bold>Data Purity Register</h4>
-            <p class="small text-muted">Sign in to access the registry
+
+    <div class="position-fixed top-0 end-0 p-3 p-md-4 z-3">
+        <button class="btn dp-icon-pill rounded-pill px-3 py-2 d-inline-flex align-items-center gap-2" id="themeToggle"
+            type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+            <i class="bi bi-moon-fill" id="themeIcon"></i>
+            <span class="small fw-semibold d-none d-sm-inline">Theme</span>
+        </button>
+    </div>
+
+    <main class="dp-login-stage">
+        <div class="login-card dp-glass-card">
+            <div class="text-center mb-4">
+                <div class="dp-login-logo-ring mx-auto mb-3">
+                    <img alt="DeG Data Purity Logo" src="images/Picture1.png">
+                </div>
+                <span class="dp-eyebrow-pill mb-2">
+                    <i class="bi bi-shield-check"></i> Secure Portal
+                </span>
+                <h3 class="fw-bold mb-1 dp-heading-gradient">Data Purity Register</h3>
+                <p class="small text-secondary mb-0">Sign in to access tickets, analytics &amp; records</p>
+            </div>
+
+            <div class="small alert alert-danger d-none dp-alert-animated" id="errorAlert" role="alert"></div>
+
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="small form-label fw-semibold" for="username">Username</label>
+                    <div class="input-group dp-input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input autocomplete="username" class="form-control" id="username"
+                            placeholder="Enter your username" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small form-label fw-semibold" for="password">Password</label>
+                    <div class="input-group dp-input-group">
+                        <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                        <input autocomplete="current-password" class="form-control" id="password"
+                            placeholder="Enter your password" required type="password">
+                    </div>
+                </div>
+
+                <div class="d-none mb-4" id="turnstileContainer">
+                    <div class="d-flex justify-content-center" id="turnstileWidget"></div>
+                </div>
+
+                <div class="d-grid mt-2">
+                    <button class="btn btn-primary dp-btn-primary fw-semibold py-2" id="loginBtn" type="submit">
+                        <span>Sign In</span>
+                        <i class="bi bi-arrow-right-circle ms-2"></i>
+                    </button>
+                </div>
+            </form>
         </div>
-        <div class="small alert alert-danger d-none" id=errorAlert role=alert></div>
-        <form id=loginForm>
-            <div class=mb-3><label class="small form-label fw-semibold" for=username>Username</label>
-                <div class=input-group><span class="bg-body-secondary border-end-0 input-group-text"><i
-                            class="bi text-secondary bi-person"></i></span> <input autocomplete=username
-                        class="bg-body-secondary border-start-0 form-control" id=username
-                        placeholder="Enter your username" required></div>
-            </div>
-            <div class=mb-3><label class="small form-label fw-semibold" for=password>Password</label>
-                <div class=input-group><span class="bg-body-secondary border-end-0 input-group-text"><i
-                            class="bi text-secondary bi-lock"></i></span> <input autocomplete=current-password
-                        class="bg-body-secondary border-start-0 form-control" id=password
-                        placeholder="Enter your password" required type=password></div>
-            </div>
-            <div class="d-none mb-4" id=turnstileContainer>
-                <div class="justify-content-center d-flex" id=turnstileWidget></div>
-            </div><button class="fw-semibold btn btn-primary py-2 w-100" id=loginBtn type=submit>Sign In <i
-                    class="bi bi-box-arrow-in-right ms-2"></i></button>
-        </form>
-    </div>
+    </main>
+
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-    <script src=js/login.js></script>
+    <script src="js/login.js"></script>
+</body>
+
+</html>
