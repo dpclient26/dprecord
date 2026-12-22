@@ -76,13 +76,29 @@ export async function onRequest(context) {
         await ensureMessagesSchema(env.DB);
 
         // ================================
-        // GET: Unread message count
+        // GET: Unread message count + latest unread preview
         // ================================
         if (request.method === 'GET' && action === 'unread') {
             const row = await env.DB.prepare(
                 'SELECT COUNT(*) AS cnt FROM messages WHERE recipient_key = ? AND is_read = 0'
             ).bind(myKey).first();
-            return secureJson({ unreadCount: Number(row?.cnt || 0) });
+            const unreadCount = Number(row?.cnt || 0);
+            let latest = null;
+            if (unreadCount > 0) {
+                const lastRow = await env.DB.prepare(
+                    'SELECT id, sender_name, body, created_at FROM messages WHERE recipient_key = ? AND is_read = 0 ORDER BY id DESC LIMIT 1'
+                ).bind(myKey).first();
+                if (lastRow) {
+                    const plain = await decryptText(lastRow.body, secret);
+                    latest = {
+                        id: lastRow.id,
+                        senderName: lastRow.sender_name,
+                        preview: plain.length > 60 ? plain.substring(0, 60) + '…' : plain,
+                        createdAt: formatMessageTime(lastRow.created_at)
+                    };
+                }
+            }
+            return secureJson({ unreadCount, latest });
         }
 
         // ================================

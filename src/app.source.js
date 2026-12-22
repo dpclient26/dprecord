@@ -1852,7 +1852,11 @@ function setupDownloadButton() {
 const chatState = {
     activeRecipient: '',
     contacts: [],
-    pollTimer: null
+    pollTimer: null,
+    lastUnreadCount: 0,
+    lastNotifiedMsgId: 0,
+    initialCheckDone: false,
+    baseTitle: document.title
 };
 
 function ensureChatInboxModal() {
@@ -1978,12 +1982,38 @@ async function refreshUnreadBadge() {
     try {
         const data = await fetchWithRetry('/api/messages?action=unread', {}, 1, 300);
         const count = Number(data?.unreadCount || 0);
+        const latest = data?.latest || null;
+
         if (count > 0) {
             badge.textContent = count > 99 ? '99+' : String(count);
             badge.classList.remove('d-none');
+            document.title = `(${count}) ${chatState.baseTitle}`;
         } else {
             badge.classList.add('d-none');
+            document.title = chatState.baseTitle;
         }
+
+        // Real-time notification when a new message arrives while already logged in
+        if (latest && latest.id && latest.id !== chatState.lastNotifiedMsgId) {
+            const isNewArrival = chatState.initialCheckDone || count > chatState.lastUnreadCount;
+            chatState.lastNotifiedMsgId = latest.id;
+            if (isNewArrival) {
+                badge.classList.remove('dp-inbox-badge-pulse');
+                void badge.offsetWidth;
+                badge.classList.add('dp-inbox-badge-pulse');
+
+                const modalEl = document.getElementById('chatInboxModal');
+                const isViewingSameSender = modalEl && modalEl.classList.contains('show')
+                    && chatState.activeRecipient.toLowerCase() === String(latest.senderName || '').toLowerCase();
+
+                if (!isViewingSameSender) {
+                    showToast(`New message from ${latest.senderName}: ${latest.preview}`, 'info', 5000);
+                }
+            }
+        }
+
+        chatState.lastUnreadCount = count;
+        chatState.initialCheckDone = true;
     } catch {
         // Ignore transient polling errors
     }
@@ -2166,9 +2196,7 @@ function initChatMessaging() {
         inboxBtn.addEventListener('click', () => openChatInbox());
     }
 
-    refreshUnreadBadge();
-    if (chatState.pollTimer) clearInterval(chatState.pollTimer);
-    chatState.pollTimer = setInterval(() => {
+    const syncLiveMessages = () => {
         if (document.visibilityState !== 'visible') return;
         refreshUnreadBadge();
         const modalEl = document.getElementById('chatInboxModal');
@@ -2178,5 +2206,12 @@ function initChatMessaging() {
                 loadChatThread(chatState.activeRecipient, false);
             }
         }
-    }, 20000);
+    };
+
+    refreshUnreadBadge();
+    document.addEventListener('visibilitychange', syncLiveMessages);
+    window.addEventListener('focus', syncLiveMessages);
+
+    if (chatState.pollTimer) clearInterval(chatState.pollTimer);
+    chatState.pollTimer = setInterval(syncLiveMessages, 4000);
 }
