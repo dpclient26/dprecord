@@ -27,6 +27,7 @@ const API_FUNCTION_PATHS = [
     '/api/cfdb',
     '/api/proxy',
     '/api/admin',
+    '/api/messages',
 ];
 
 export async function onRequest(context) {
