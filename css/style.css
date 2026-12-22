@@ -874,8 +874,10 @@ h6 {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 0.45rem;
-    padding: 0.65rem 0.78rem;
+    min-height: 64px;
+    padding: 0.65rem 0.82rem;
     border-radius: 13px;
     background: var(--dp-bg-surface);
     border: 1px solid var(--dp-border-color);
@@ -1010,6 +1012,14 @@ h6 {
     line-height: 1.1;
 }
 
+.team-stat-individual {
+    display: none;
+}
+
+.team-member-card.active .team-stat-individual {
+    display: flex;
+}
+
 .team-count {
     font-size: 0.82rem;
     font-weight: 700;
@@ -1028,15 +1038,12 @@ h6 {
 }
 
 .team-click-prompt {
-    display: none;
+    display: inline-flex;
+    align-items: center;
     flex-shrink: 0;
 }
 
-.team-member-card:not(.active):hover .team-click-prompt {
-    display: inline-flex;
-}
-
-.team-member-card:not(.active):hover .team-stat-individual {
+.team-member-card.active .team-click-prompt {
     display: none;
 }
 
