@@ -948,6 +948,19 @@ h6 {
     display: block;
 }
 
+.team-avatar-mini img {
+    cursor: zoom-in;
+}
+
+.dp-avatar-viewer-img {
+    max-width: 100%;
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    box-shadow: var(--dp-shadow-md);
+}
+
 .team-avatar-mini {
     width: 28px;
     height: 28px;

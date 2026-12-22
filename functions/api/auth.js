@@ -134,8 +134,8 @@ export async function onRequest(context) {
             const avatarValue = hasAvatarField && typeof body.avatar === 'string' ? body.avatar : undefined;
 
             if (avatarValue !== undefined && avatarValue !== '') {
-                if (!avatarValue.startsWith('data:image/') || avatarValue.length > 150000) {
-                    return secureJson({ error: 'Invalid or too-large profile image (max ~100KB).' }, 400);
+                if (!avatarValue.startsWith('data:image/') || avatarValue.length > 950000) {
+                    return secureJson({ error: 'Invalid or too-large profile image (max ~700KB).' }, 400);
                 }
             }
 

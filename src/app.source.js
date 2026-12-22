@@ -133,25 +133,66 @@ function renderNavbarAvatar() {
     }
 }
 
+function openAvatarViewer(dataUrl, title = 'Profile Picture') {
+    if (!isSafeAvatarDataUrl(dataUrl)) return;
+    let modalEl = document.getElementById('avatarViewerModal');
+    if (!modalEl) {
+        modalEl = document.createElement('div');
+        modalEl.id = 'avatarViewerModal';
+        modalEl.className = 'modal fade';
+        modalEl.tabIndex = -1;
+        modalEl.setAttribute('aria-hidden', 'true');
+        modalEl.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content dp-modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="avatarViewerTitle"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center p-3">
+                        <img id="avatarViewerImg" src="" alt="Full Profile Picture" class="dp-avatar-viewer-img rounded-3">
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalEl);
+    }
+    const titleEl = document.getElementById('avatarViewerTitle');
+    const imgEl = document.getElementById('avatarViewerImg');
+    if (titleEl) titleEl.textContent = title;
+    if (imgEl) imgEl.src = dataUrl;
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+}
+
 function resizeImageToAvatarDataUrl(file) {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
+            const rawDataUrl = reader.result;
+            // Preserve original file & quality when within D1 storage budget
+            if (typeof rawDataUrl === 'string' && rawDataUrl.length <= 900000 && isSafeAvatarDataUrl(rawDataUrl)) {
+                resolve(rawDataUrl);
+                return;
+            }
             const img = new Image();
             img.onload = () => {
-                const size = 128;
+                const maxDim = 1200;
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    const ratio = Math.min(maxDim / w, maxDim / h);
+                    w = Math.round(w * ratio);
+                    h = Math.round(h * ratio);
+                }
                 const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
+                canvas.width = w;
+                canvas.height = h;
                 const ctx = canvas.getContext('2d');
-                const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                resolve(canvas.toDataURL('image/jpeg', 0.82));
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve(canvas.toDataURL('image/jpeg', 0.92));
             };
             img.onerror = () => reject(new Error('Invalid image file.'));
-            img.src = reader.result;
+            img.src = rawDataUrl;
         };
         reader.onerror = () => reject(new Error('Failed to read image file.'));
         reader.readAsDataURL(file);
@@ -173,18 +214,44 @@ function setupChangePasswordModal() {
     const feedbackEl = document.getElementById('cpUsernameFeedback');
     const previewEl = document.getElementById('cpAvatarPreview');
     const fileInput = document.getElementById('cpAvatarFile');
+    const viewAvatarBtn = document.getElementById('cpViewAvatarBtn');
     const removeAvatarBtn = document.getElementById('cpRemoveAvatarBtn');
+    let currentPreviewDataUrl = '';
 
     const updateAvatarPreview = (dataUrl) => {
         if (!previewEl) return;
         if (isSafeAvatarDataUrl(dataUrl)) {
+            currentPreviewDataUrl = dataUrl;
             previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview" class="w-100 h-100 rounded-circle object-fit-cover">`;
+            previewEl.style.cursor = 'pointer';
+            previewEl.title = 'Click to view original image';
+            if (viewAvatarBtn) viewAvatarBtn.classList.remove('d-none');
             if (removeAvatarBtn) removeAvatarBtn.classList.remove('d-none');
         } else {
+            currentPreviewDataUrl = '';
             previewEl.innerHTML = '<i class="bi bi-person fs-3"></i>';
+            previewEl.style.cursor = 'default';
+            previewEl.title = '';
+            if (viewAvatarBtn) viewAvatarBtn.classList.add('d-none');
             if (removeAvatarBtn) removeAvatarBtn.classList.add('d-none');
         }
     };
+
+    if (viewAvatarBtn) {
+        viewAvatarBtn.addEventListener('click', () => {
+            if (currentPreviewDataUrl) {
+                openAvatarViewer(currentPreviewDataUrl, getCurrentUserDisplayName() || 'Profile Picture');
+            }
+        });
+    }
+
+    if (previewEl) {
+        previewEl.addEventListener('click', () => {
+            if (currentPreviewDataUrl) {
+                openAvatarViewer(currentPreviewDataUrl, getCurrentUserDisplayName() || 'Profile Picture');
+            }
+        });
+    }
 
     const openModal = () => {
         form.reset();
@@ -1161,6 +1228,16 @@ function setupTableDelegation() {
         if (missingIdBtn) {
             e.preventDefault();
             showToast('Cannot edit: Missing Reference Number.', 'warning');
+            return;
+        }
+
+        const avatarImg = e.target.closest('.team-avatar-mini img');
+        if (avatarImg) {
+            e.preventDefault();
+            e.stopPropagation();
+            const cell = avatarImg.closest('.action-by-cell');
+            const person = cell ? cell.getAttribute('data-person') : 'Profile Picture';
+            openAvatarViewer(avatarImg.src, person || 'Profile Picture');
             return;
         }
 
