@@ -138,26 +138,45 @@ function closeAvatarActionMenu() {
     if (existing) existing.remove();
 }
 
-function showAvatarActionMenu(anchorEl, dataUrl, title = 'Profile Picture', onAccountSettings = null) {
-    if (!isSafeAvatarDataUrl(dataUrl) || !anchorEl) return;
+function showAvatarActionMenu(anchorEl, dataUrl, title = 'Profile Picture', options = {}) {
+    if (!anchorEl) return;
+    const opts = typeof options === 'function' ? { onAccountSettings: options } : (options || {});
+    const hasImage = isSafeAvatarDataUrl(dataUrl);
+    if (!hasImage && typeof opts.onMessagePerson !== 'function' && typeof opts.onAccountSettings !== 'function') return;
+
     closeAvatarActionMenu();
 
     const menu = document.createElement('div');
     menu.id = 'dpAvatarActionMenu';
     menu.className = 'dp-avatar-action-menu shadow-lg';
 
-    const viewBtn = document.createElement('button');
-    viewBtn.type = 'button';
-    viewBtn.className = 'dp-avatar-menu-item';
-    viewBtn.innerHTML = '<i class="bi bi-arrows-fullscreen me-2"></i>View Image';
-    viewBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        closeAvatarActionMenu();
-        openAvatarViewer(dataUrl, title);
-    });
-    menu.appendChild(viewBtn);
+    if (hasImage) {
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'dp-avatar-menu-item';
+        viewBtn.innerHTML = '<i class="bi bi-arrows-fullscreen me-2"></i>View Image';
+        viewBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeAvatarActionMenu();
+            openAvatarViewer(dataUrl, title);
+        });
+        menu.appendChild(viewBtn);
+    }
 
-    if (typeof onAccountSettings === 'function') {
+    if (typeof opts.onMessagePerson === 'function') {
+        const msgBtn = document.createElement('button');
+        msgBtn.type = 'button';
+        msgBtn.className = 'dp-avatar-menu-item';
+        msgBtn.innerHTML = '<i class="bi bi-chat-dots me-2"></i>Message';
+        msgBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeAvatarActionMenu();
+            opts.onMessagePerson();
+        });
+        menu.appendChild(msgBtn);
+    }
+
+    if (typeof opts.onAccountSettings === 'function') {
         const settingsBtn = document.createElement('button');
         settingsBtn.type = 'button';
         settingsBtn.className = 'dp-avatar-menu-item';
@@ -165,7 +184,7 @@ function showAvatarActionMenu(anchorEl, dataUrl, title = 'Profile Picture', onAc
         settingsBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
             closeAvatarActionMenu();
-            onAccountSettings();
+            opts.onAccountSettings();
         });
         menu.appendChild(settingsBtn);
     }
@@ -561,6 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
     startISTClock();
     renderNavbarAvatar();
     setupChangePasswordModal();
+    initChatMessaging();
 
     // Attach global logout button listeners (replaces inline onclick for CSP)
     document.querySelectorAll('.logout-btn, #logoutBtn').forEach(btn => {
@@ -913,6 +933,10 @@ function renderPersonBadges() {
             ? `<span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill ms-1" style="font-size: 0.65rem;">You</span>`
             : '';
 
+        const msgBtnHtml = !isCurrentUser
+            ? `<button type="button" class="btn btn-sm dp-team-msg-btn" data-msg-person="${escapeHtml(member)}" title="Message ${escapeHtml(member)}" aria-label="Message ${escapeHtml(member)}"><i class="bi bi-chat-dots"></i></button>`
+            : '';
+
         card.innerHTML = `
             <div class="team-card-top">
                 <div class="team-avatar">${renderAvatarContent(member, initials)}</div>
@@ -928,6 +952,7 @@ function renderPersonBadges() {
                         <i class="bi bi-eye me-1"></i>View
                     </span>
                 </div>
+                ${msgBtnHtml}
             </div>
             <div class="team-card-active-indicator">
                 <i class="bi bi-check-circle-fill"></i> Showing ${count} ${count === 1 ? 'Request' : 'Requests'}
@@ -990,13 +1015,25 @@ function setupPersonFilterListeners() {
     const container = document.getElementById('personBadgesContainer');
     if (container) {
         container.addEventListener('click', (e) => {
+            const msgBtn = e.target.closest('.dp-team-msg-btn');
+            if (msgBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const person = msgBtn.getAttribute('data-msg-person');
+                if (person) openChatInbox(person);
+                return;
+            }
+
             const avatarImg = e.target.closest('.team-avatar img');
             if (avatarImg) {
                 e.preventDefault();
                 e.stopPropagation();
                 const chip = avatarImg.closest('.team-member-card, .person-chip');
                 const person = chip ? chip.getAttribute('data-person') : 'Profile Picture';
-                showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture');
+                const isSelf = person && person.toLowerCase() === getCurrentUserDisplayName().toLowerCase();
+                showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture', {
+                    onMessagePerson: (!isSelf && person && person !== 'all') ? () => openChatInbox(person) : null
+                });
                 return;
             }
 
@@ -1316,7 +1353,10 @@ function setupTableDelegation() {
             e.stopPropagation();
             const cell = avatarImg.closest('.action-by-cell');
             const person = cell ? cell.getAttribute('data-person') : 'Profile Picture';
-            showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture');
+            const isSelf = person && person.toLowerCase() === getCurrentUserDisplayName().toLowerCase();
+            showAvatarActionMenu(avatarImg, avatarImg.src, person || 'Profile Picture', {
+                onMessagePerson: (!isSelf && person && person !== 'Unknown' && person !== 'N/A') ? () => openChatInbox(person) : null
+            });
             return;
         }
 
@@ -1803,4 +1843,336 @@ function setupDownloadButton() {
         URL.revokeObjectURL(url);
         showToast('Download started successfully!', 'success');
     });
+}
+
+// ==========================================
+// Chat-Style Direct Messaging & Inbox
+// ==========================================
+const chatState = {
+    activeRecipient: '',
+    contacts: [],
+    pollTimer: null
+};
+
+function ensureChatInboxModal() {
+    let modalEl = document.getElementById('chatInboxModal');
+    if (modalEl) return modalEl;
+
+    modalEl = document.createElement('div');
+    modalEl.id = 'chatInboxModal';
+    modalEl.className = 'modal fade';
+    modalEl.tabIndex = -1;
+    modalEl.setAttribute('aria-hidden', 'true');
+    modalEl.innerHTML = `
+        <div class="modal-dialog modal-dialog-centered dp-chat-modal-dialog">
+            <div class="modal-content dp-modal-content overflow-hidden">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-chat-dots-fill text-primary"></i>
+                        <span>Direct Messages</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="dp-chat-shell" id="chatShell">
+                        <div class="dp-chat-contacts">
+                            <div class="p-2 border-bottom">
+                                <input type="text" class="form-control form-control-sm" id="chatContactSearch" placeholder="Search team members...">
+                            </div>
+                            <div class="dp-chat-contacts-list" id="chatContactsList"></div>
+                        </div>
+                        <div class="dp-chat-thread">
+                            <div class="dp-chat-thread-header">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    <button type="button" class="btn btn-sm dp-btn-ghost d-md-none" id="chatBackBtn" aria-label="Back to contacts">
+                                        <i class="bi bi-arrow-left"></i>
+                                    </button>
+                                    <div class="team-avatar-mini" id="chatActiveAvatar"><i class="bi bi-person"></i></div>
+                                    <div class="min-w-0">
+                                        <div class="fw-bold small text-truncate" id="chatActiveName">Select a team member</div>
+                                        <div class="text-secondary" style="font-size:0.7rem;" id="chatActiveRole">Direct thread</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm dp-btn-ghost" id="chatRefreshBtn" title="Refresh thread">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+                            <div class="dp-chat-messages" id="chatMessagesList">
+                                <div class="text-center text-secondary small my-auto px-3">
+                                    Choose a person on the left to start or continue a direct conversation.
+                                </div>
+                            </div>
+                            <form class="dp-chat-compose d-flex align-items-end gap-2" id="chatComposeForm">
+                                <textarea class="form-control form-control-sm" id="chatMessageInput" rows="2" maxlength="2000" placeholder="Write a message... (Enter to send)" disabled></textarea>
+                                <button type="submit" class="btn btn-primary dp-btn-primary btn-sm px-3 py-2 flex-shrink-0" id="chatSendBtn" disabled>
+                                    <i class="bi bi-send-fill"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modalEl);
+
+    const searchInput = document.getElementById('chatContactSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => renderChatContacts());
+    }
+
+    const backBtn = document.getElementById('chatBackBtn');
+    if (backBtn) {
+        backBtn.addEventListener('click', () => {
+            const shell = document.getElementById('chatShell');
+            if (shell) shell.classList.remove('dp-chat-has-active');
+        });
+    }
+
+    const refreshBtn = document.getElementById('chatRefreshBtn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            if (chatState.activeRecipient) {
+                loadChatThread(chatState.activeRecipient, false);
+            } else {
+                loadChatContacts();
+            }
+        });
+    }
+
+    const contactsList = document.getElementById('chatContactsList');
+    if (contactsList) {
+        contactsList.addEventListener('click', (e) => {
+            const btn = e.target.closest('.dp-chat-contact-item');
+            if (!btn) return;
+            const name = btn.getAttribute('data-contact');
+            if (name) selectChatRecipient(name);
+        });
+    }
+
+    const msgInput = document.getElementById('chatMessageInput');
+    const composeForm = document.getElementById('chatComposeForm');
+    if (msgInput && composeForm) {
+        msgInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                composeForm.requestSubmit();
+            }
+        });
+    }
+
+    if (composeForm) {
+        composeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await sendChatMessage();
+        });
+    }
+
+    return modalEl;
+}
+
+async function refreshUnreadBadge() {
+    const badge = document.getElementById('navInboxBadge');
+    if (!badge) return;
+    try {
+        const data = await fetchWithRetry('/api/messages?action=unread', {}, 1, 300);
+        const count = Number(data?.unreadCount || 0);
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.classList.remove('d-none');
+        } else {
+            badge.classList.add('d-none');
+        }
+    } catch {
+        // Ignore transient polling errors
+    }
+}
+
+async function loadChatContacts() {
+    const listEl = document.getElementById('chatContactsList');
+    if (!listEl) return;
+    try {
+        const data = await fetchWithRetry('/api/messages?action=contacts', {}, 2, 300);
+        chatState.contacts = Array.isArray(data?.contacts) ? data.contacts : [];
+        renderChatContacts();
+    } catch {
+        listEl.innerHTML = '<div class="text-center text-danger small p-3">Could not load contacts.</div>';
+    }
+}
+
+function renderChatContacts() {
+    const listEl = document.getElementById('chatContactsList');
+    if (!listEl) return;
+    const query = (document.getElementById('chatContactSearch')?.value || '').trim().toLowerCase();
+    const filtered = chatState.contacts.filter(c =>
+        !query || c.displayName.toLowerCase().includes(query)
+    );
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-secondary small p-3">No contacts found.</div>';
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    filtered.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = chatState.activeRecipient.toLowerCase() === c.displayName.toLowerCase();
+        btn.className = `dp-chat-contact-item ${isActive ? 'active' : ''}`;
+        btn.setAttribute('data-contact', c.displayName);
+
+        const initials = escapeHtml(c.displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase());
+        const avatarHtml = renderAvatarContent(c.displayName, initials);
+        const unreadHtml = c.unreadCount > 0
+            ? `<span class="badge rounded-pill bg-danger ms-auto">${c.unreadCount}</span>`
+            : '';
+        const snippet = c.lastMessage
+            ? escapeHtml(c.lastMessage.length > 34 ? c.lastMessage.substring(0, 34) + '…' : c.lastMessage)
+            : '<span class="fst-italic">No messages yet</span>';
+
+        btn.innerHTML = `
+            <div class="team-avatar-mini avatar-theme-${getThemeIndex(c.displayName, idx)}">${avatarHtml}</div>
+            <div class="min-w-0 flex-grow-1">
+                <div class="d-flex align-items-center justify-content-between gap-1">
+                    <span class="fw-semibold small text-truncate">${escapeHtml(c.displayName)}</span>
+                    ${unreadHtml}
+                </div>
+                <div class="text-secondary text-truncate" style="font-size:0.72rem;">${snippet}</div>
+            </div>
+        `;
+        fragment.appendChild(btn);
+    });
+
+    listEl.innerHTML = '';
+    listEl.appendChild(fragment);
+}
+
+async function selectChatRecipient(recipientName) {
+    chatState.activeRecipient = recipientName;
+    const shell = document.getElementById('chatShell');
+    if (shell) shell.classList.add('dp-chat-has-active');
+
+    const nameEl = document.getElementById('chatActiveName');
+    const roleEl = document.getElementById('chatActiveRole');
+    const avatarEl = document.getElementById('chatActiveAvatar');
+    const inputEl = document.getElementById('chatMessageInput');
+    const sendBtn = document.getElementById('chatSendBtn');
+
+    const contact = chatState.contacts.find(c => c.displayName.toLowerCase() === recipientName.toLowerCase());
+    if (nameEl) nameEl.textContent = recipientName;
+    if (roleEl) roleEl.textContent = contact?.role === 'admin' ? 'Administrator' : 'Team Member';
+    if (avatarEl) {
+        const initials = escapeHtml(recipientName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase());
+        avatarEl.className = `team-avatar-mini avatar-theme-${getThemeIndex(recipientName)}`;
+        avatarEl.innerHTML = renderAvatarContent(recipientName, initials);
+    }
+    if (inputEl) inputEl.disabled = false;
+    if (sendBtn) sendBtn.disabled = false;
+
+    if (contact) contact.unreadCount = 0;
+    renderChatContacts();
+    await loadChatThread(recipientName, true);
+    refreshUnreadBadge();
+}
+
+async function loadChatThread(recipientName, scrollToBottom = true) {
+    const listEl = document.getElementById('chatMessagesList');
+    if (!listEl) return;
+
+    try {
+        const data = await fetchWithRetry(`/api/messages?action=thread&with=${encodeURIComponent(recipientName)}`, {}, 2, 300);
+        const msgs = Array.isArray(data?.messages) ? data.messages : [];
+        if (msgs.length === 0) {
+            listEl.innerHTML = `<div class="text-center text-secondary small my-auto px-3">No messages with ${escapeHtml(recipientName)} yet. Say hello!</div>`;
+            return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        msgs.forEach(m => {
+            const wrap = document.createElement('div');
+            wrap.className = `dp-chat-bubble-wrap ${m.isMine ? 'mine' : 'theirs'}`;
+            wrap.innerHTML = `
+                <div class="dp-chat-bubble">${escapeHtml(m.body)}</div>
+                <span class="dp-chat-time">${escapeHtml(m.createdAt || '')}</span>
+            `;
+            fragment.appendChild(wrap);
+        });
+        listEl.innerHTML = '';
+        listEl.appendChild(fragment);
+        if (scrollToBottom) {
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+    } catch {
+        listEl.innerHTML = '<div class="text-center text-danger small my-auto">Failed to load messages.</div>';
+    }
+}
+
+async function sendChatMessage() {
+    const inputEl = document.getElementById('chatMessageInput');
+    const sendBtn = document.getElementById('chatSendBtn');
+    const recipient = chatState.activeRecipient;
+    if (!inputEl || !recipient) return;
+
+    const body = inputEl.value.trim();
+    if (!body) return;
+
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+        const data = await fetchWithRetry('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'send', recipient, body })
+        }, 1, 200);
+
+        if (data?.success) {
+            inputEl.value = '';
+            await loadChatThread(recipient, true);
+            loadChatContacts();
+        } else {
+            showToast(data?.error || 'Could not send message.', 'error');
+        }
+    } catch (err) {
+        showToast(err.message || 'Could not send message.', 'error');
+    } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        inputEl.focus();
+    }
+}
+
+async function openChatInbox(initialRecipient = '') {
+    const modalEl = ensureChatInboxModal();
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    await loadChatContacts();
+
+    if (initialRecipient) {
+        await selectChatRecipient(initialRecipient);
+        const inputEl = document.getElementById('chatMessageInput');
+        if (inputEl) inputEl.focus();
+    } else if (chatState.activeRecipient) {
+        await selectChatRecipient(chatState.activeRecipient);
+    } else {
+        const shell = document.getElementById('chatShell');
+        if (shell) shell.classList.remove('dp-chat-has-active');
+    }
+}
+
+function initChatMessaging() {
+    const inboxBtn = document.getElementById('navInboxBtn');
+    if (inboxBtn) {
+        inboxBtn.addEventListener('click', () => openChatInbox());
+    }
+
+    refreshUnreadBadge();
+    if (chatState.pollTimer) clearInterval(chatState.pollTimer);
+    chatState.pollTimer = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        refreshUnreadBadge();
+        const modalEl = document.getElementById('chatInboxModal');
+        if (modalEl && modalEl.classList.contains('show')) {
+            loadChatContacts();
+            if (chatState.activeRecipient) {
+                loadChatThread(chatState.activeRecipient, false);
+            }
+        }
+    }, 20000);
 }
