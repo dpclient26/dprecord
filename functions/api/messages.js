@@ -22,9 +22,15 @@ async function ensureMessagesSchema(db) {
             recipient_name TEXT NOT NULL,
             body           TEXT NOT NULL,
             is_read        INTEGER NOT NULL DEFAULT 0,
+            is_edited      INTEGER NOT NULL DEFAULT 0,
             created_at     TEXT NOT NULL
         )
     `).run();
+    const info = await db.prepare('PRAGMA table_info(messages)').all();
+    const hasEdited = (info.results || []).some((col) => col.name === 'is_edited');
+    if (!hasEdited) {
+        await db.prepare('ALTER TABLE messages ADD COLUMN is_edited INTEGER NOT NULL DEFAULT 0').run();
+    }
     await db.prepare('CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_key, recipient_key, id)').run();
     await db.prepare('CREATE INDEX IF NOT EXISTS idx_messages_recipient_read ON messages(recipient_key, is_read)').run();
     messagesSchemaReady = true;
@@ -207,7 +213,7 @@ export async function onRequest(context) {
             ).bind(peerKey, myKey).run();
 
             const { results } = await env.DB.prepare(
-                `SELECT id, sender_key, sender_name, body, is_read, created_at
+                `SELECT id, sender_key, sender_name, body, is_read, is_edited, created_at
                  FROM messages
                  WHERE (sender_key = ? AND recipient_key = ?)
                     OR (sender_key = ? AND recipient_key = ?)
@@ -223,6 +229,7 @@ export async function onRequest(context) {
                     isMine: row.sender_key === myKey,
                     body: await decryptText(row.body, secret),
                     isRead: Boolean(row.is_read),
+                    isEdited: Boolean(row.is_edited),
                     createdAt: formatMessageTime(row.created_at)
                 });
             }
@@ -231,7 +238,7 @@ export async function onRequest(context) {
         }
 
         // ================================
-        // POST: Send a direct message
+        // POST: Send, Edit, or Delete a direct message
         // ================================
         if (request.method === 'POST') {
             let payload;
@@ -239,6 +246,50 @@ export async function onRequest(context) {
                 payload = await request.json();
             } catch {
                 return secureJson({ error: 'Invalid JSON body.' }, 400);
+            }
+
+            if (payload?.action === 'edit') {
+                const messageId = Number(payload.messageId || 0);
+                const plainBody = String(payload.body || '').trim();
+                if (!Number.isInteger(messageId) || messageId <= 0) {
+                    return secureJson({ error: 'Invalid message ID.' }, 400);
+                }
+                if (!plainBody || plainBody.length > 2000) {
+                    return secureJson({ error: 'Message must be between 1 and 2000 characters.' }, 400);
+                }
+                const existing = await env.DB.prepare(
+                    'SELECT id, sender_key FROM messages WHERE id = ?'
+                ).bind(messageId).first();
+                if (!existing) {
+                    return secureJson({ error: 'Message not found.' }, 404);
+                }
+                if (existing.sender_key !== myKey) {
+                    return secureJson({ error: 'Forbidden. You can only edit your own messages.' }, 403);
+                }
+                const encryptedBody = await encryptText(plainBody, secret);
+                await env.DB.prepare(
+                    'UPDATE messages SET body = ?, is_edited = 1 WHERE id = ?'
+                ).bind(encryptedBody, messageId).run();
+
+                return secureJson({ success: true, messageId, body: plainBody, isEdited: true });
+            }
+
+            if (payload?.action === 'delete') {
+                const messageId = Number(payload.messageId || 0);
+                if (!Number.isInteger(messageId) || messageId <= 0) {
+                    return secureJson({ error: 'Invalid message ID.' }, 400);
+                }
+                const existing = await env.DB.prepare(
+                    'SELECT id, sender_key FROM messages WHERE id = ?'
+                ).bind(messageId).first();
+                if (!existing) {
+                    return secureJson({ error: 'Message not found.' }, 404);
+                }
+                if (existing.sender_key !== myKey && session.role !== 'admin') {
+                    return secureJson({ error: 'Forbidden. You can only delete your own messages.' }, 403);
+                }
+                await env.DB.prepare('DELETE FROM messages WHERE id = ?').bind(messageId).run();
+                return secureJson({ success: true, messageId });
             }
 
             if (payload?.action !== 'send') {

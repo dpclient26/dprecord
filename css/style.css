@@ -1160,6 +1160,15 @@ h6 {
     background: var(--dp-bg-surface);
 }
 
+.dp-chat-editing-banner {
+    background: var(--dp-accent-soft);
+    border-top: 1px solid var(--dp-accent-ring);
+}
+
+.dp-chat-bubble-wrap[data-msg-id] .dp-chat-bubble {
+    cursor: context-menu;
+}
+
 @media (max-width: 768px) {
     .dp-chat-shell {
         grid-template-columns: 1fr;

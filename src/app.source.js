@@ -573,6 +573,9 @@ document.addEventListener('click', (e) => {
     if (!e.target.closest('#dpAvatarActionMenu')) {
         closeAvatarActionMenu();
     }
+    if (!e.target.closest('#dpMsgContextMenu')) {
+        closeMsgContextMenu();
+    }
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1838,12 +1841,113 @@ function setupDownloadButton() {
 const chatState = {
     activeRecipient: '',
     contacts: [],
+    currentMessages: [],
+    editingMessageId: null,
     pollTimer: null,
     lastUnreadCount: 0,
     lastNotifiedMsgId: 0,
     initialCheckDone: false,
     baseTitle: document.title
 };
+
+function closeMsgContextMenu() {
+    const existing = document.getElementById('dpMsgContextMenu');
+    if (existing) existing.remove();
+}
+
+function showMsgContextMenu(clientX, clientY, msg) {
+    if (!msg) return;
+    const canEdit = Boolean(msg.isMine);
+    const canDelete = Boolean(msg.isMine || isCurrentUserAdmin());
+    if (!canEdit && !canDelete) return;
+
+    closeMsgContextMenu();
+
+    const menu = document.createElement('div');
+    menu.id = 'dpMsgContextMenu';
+    menu.className = 'dp-avatar-action-menu shadow-lg';
+
+    if (canEdit) {
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'dp-avatar-menu-item';
+        editBtn.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Message';
+        editBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeMsgContextMenu();
+            startEditMessage(msg);
+        });
+        menu.appendChild(editBtn);
+    }
+
+    if (canDelete) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'dp-avatar-menu-item text-danger';
+        delBtn.innerHTML = '<i class="bi bi-trash me-2"></i>Delete';
+        delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            closeMsgContextMenu();
+            deleteChatMessage(msg.id);
+        });
+        menu.appendChild(delBtn);
+    }
+
+    document.body.appendChild(menu);
+    const rect = menu.getBoundingClientRect();
+    let left = clientX;
+    let top = clientY;
+    if (left + rect.width > window.innerWidth - 10) left = Math.max(10, window.innerWidth - rect.width - 10);
+    if (top + rect.height > window.innerHeight - 10) top = Math.max(10, window.innerHeight - rect.height - 10);
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+}
+
+function startEditMessage(msg) {
+    const inputEl = document.getElementById('chatMessageInput');
+    const banner = document.getElementById('chatEditingBanner');
+    const sendBtn = document.getElementById('chatSendBtn');
+    if (!inputEl || !msg) return;
+    chatState.editingMessageId = msg.id;
+    inputEl.value = msg.body || '';
+    if (banner) banner.classList.remove('d-none');
+    if (sendBtn) sendBtn.innerHTML = '<i class="bi bi-check-lg"></i>';
+    inputEl.focus();
+}
+
+function cancelEditMessage() {
+    const inputEl = document.getElementById('chatMessageInput');
+    const banner = document.getElementById('chatEditingBanner');
+    const sendBtn = document.getElementById('chatSendBtn');
+    chatState.editingMessageId = null;
+    if (inputEl) inputEl.value = '';
+    if (banner) banner.classList.add('d-none');
+    if (sendBtn) sendBtn.innerHTML = '<i class="bi bi-send-fill"></i>';
+}
+
+async function deleteChatMessage(messageId) {
+    if (!messageId) return;
+    try {
+        const data = await fetchWithRetry('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete', messageId })
+        }, 1, 200);
+        if (data?.success) {
+            if (chatState.editingMessageId === messageId) cancelEditMessage();
+            showToast('Message deleted.', 'success');
+            if (chatState.activeRecipient) {
+                await loadChatThread(chatState.activeRecipient, false);
+            }
+            loadChatContacts();
+            refreshUnreadBadge();
+        } else {
+            showToast(data?.error || 'Could not delete message.', 'error');
+        }
+    } catch (err) {
+        showToast(err.message || 'Could not delete message.', 'error');
+    }
+}
 
 function ensureChatInboxModal() {
     let modalEl = document.getElementById('chatInboxModal');
@@ -1892,6 +1996,10 @@ function ensureChatInboxModal() {
                                 <div class="text-center text-secondary small my-auto px-3">
                                     Choose a person on the left to start or continue a direct conversation.
                                 </div>
+                            </div>
+                            <div class="dp-chat-editing-banner d-none d-flex align-items-center justify-content-between px-3 py-1" id="chatEditingBanner">
+                                <span class="small fw-semibold text-primary"><i class="bi bi-pencil-square me-1"></i>Editing message</span>
+                                <button type="button" class="btn btn-sm btn-link text-secondary p-0 text-decoration-none" id="chatCancelEditBtn">Cancel</button>
                             </div>
                             <form class="dp-chat-compose d-flex align-items-end gap-2" id="chatComposeForm">
                                 <textarea class="form-control form-control-sm" id="chatMessageInput" rows="2" maxlength="2000" placeholder="Write a message... (Enter to send)" disabled></textarea>
@@ -1943,8 +2051,33 @@ function ensureChatInboxModal() {
 
     const msgInput = document.getElementById('chatMessageInput');
     const composeForm = document.getElementById('chatComposeForm');
+    const cancelEditBtn = document.getElementById('chatCancelEditBtn');
+    const messagesList = document.getElementById('chatMessagesList');
+
+    if (cancelEditBtn) {
+        cancelEditBtn.addEventListener('click', () => cancelEditMessage());
+    }
+
+    if (messagesList) {
+        messagesList.addEventListener('contextmenu', (e) => {
+            const wrap = e.target.closest('.dp-chat-bubble-wrap');
+            if (!wrap) return;
+            const msgId = Number(wrap.getAttribute('data-msg-id') || 0);
+            const msg = chatState.currentMessages.find(m => m.id === msgId);
+            if (!msg) return;
+            if (!msg.isMine && !isCurrentUserAdmin()) return;
+            e.preventDefault();
+            showMsgContextMenu(e.clientX, e.clientY, msg);
+        });
+    }
+
     if (msgInput && composeForm) {
         msgInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && chatState.editingMessageId) {
+                e.preventDefault();
+                cancelEditMessage();
+                return;
+            }
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 composeForm.requestSubmit();
@@ -2099,6 +2232,7 @@ async function loadChatThread(recipientName, scrollToBottom = true) {
     try {
         const data = await fetchWithRetry(`/api/messages?action=thread&with=${encodeURIComponent(recipientName)}`, {}, 2, 300);
         const msgs = Array.isArray(data?.messages) ? data.messages : [];
+        chatState.currentMessages = msgs;
         if (msgs.length === 0) {
             listEl.innerHTML = `<div class="text-center text-secondary small my-auto px-3">No messages with ${escapeHtml(recipientName)} yet. Say hello!</div>`;
             return;
@@ -2108,9 +2242,14 @@ async function loadChatThread(recipientName, scrollToBottom = true) {
         msgs.forEach(m => {
             const wrap = document.createElement('div');
             wrap.className = `dp-chat-bubble-wrap ${m.isMine ? 'mine' : 'theirs'}`;
+            wrap.setAttribute('data-msg-id', String(m.id));
+            if (m.isMine || isCurrentUserAdmin()) {
+                wrap.title = 'Right-click for Edit / Delete';
+            }
+            const editedTag = m.isEdited ? ' <span class="fst-italic opacity-75">(edited)</span>' : '';
             wrap.innerHTML = `
                 <div class="dp-chat-bubble">${escapeHtml(m.body)}</div>
-                <span class="dp-chat-time">${escapeHtml(m.createdAt || '')}</span>
+                <span class="dp-chat-time">${escapeHtml(m.createdAt || '')}${editedTag}</span>
             `;
             fragment.appendChild(wrap);
         });
@@ -2135,15 +2274,25 @@ async function sendChatMessage() {
 
     if (sendBtn) sendBtn.disabled = true;
     try {
+        const isEditing = Boolean(chatState.editingMessageId);
+        const payload = isEditing
+            ? { action: 'edit', messageId: chatState.editingMessageId, body }
+            : { action: 'send', recipient, body };
+
         const data = await fetchWithRetry('/api/messages', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'send', recipient, body })
+            body: JSON.stringify(payload)
         }, 1, 200);
 
         if (data?.success) {
-            inputEl.value = '';
-            await loadChatThread(recipient, true);
+            if (isEditing) {
+                cancelEditMessage();
+                showToast('Message updated.', 'success');
+            } else {
+                inputEl.value = '';
+            }
+            await loadChatThread(recipient, !isEditing);
             loadChatContacts();
         } else {
             showToast(data?.error || 'Could not send message.', 'error');
